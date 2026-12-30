@@ -2,18 +2,12 @@
 const express = require('express');
 const mongoose = require('mongoose');
 
-// Create the Express app.
+// Create the Express app and parse JSON bodies.
 const app = express();
-
-// Parse JSON request bodies.
 app.use(express.json());
 
 // Define the student schema.
-const studentSchema = new mongoose.Schema({
-  name: String,
-  age: Number,
-  course: String
-});
+const studentSchema = new mongoose.Schema({ name: String, age: Number, course: String });
 
 // Use the students collection in studentDB.
 const Student = mongoose.model('Student', studentSchema, 'students');
@@ -21,10 +15,9 @@ const Student = mongoose.model('Student', studentSchema, 'students');
 // Get all students.
 app.get('/students', async (req, res) => {
   try {
-    const students = await Student.find();
-    res.json(students);
+    res.json(await Student.find());
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).send(err.message);
   }
 });
 
@@ -32,20 +25,19 @@ app.get('/students', async (req, res) => {
 app.get('/students/:id', async (req, res) => {
   try {
     const student = await Student.findById(req.params.id);
-    if (!student) return res.status(404).json({ error: 'Student not found' });
+    if (!student) return res.status(404).send('Student not found');
     res.json(student);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).send(err.message);
   }
 });
 
 // Create a new student.
 app.post('/students', async (req, res) => {
   try {
-    const student = await Student.create(req.body);
-    res.status(201).json(student);
+    res.status(201).json(await Student.create(req.body));
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).send(err.message);
   }
 });
 
@@ -53,10 +45,10 @@ app.post('/students', async (req, res) => {
 app.put('/students/:id', async (req, res) => {
   try {
     const student = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!student) return res.status(404).json({ error: 'Student not found' });
+    if (!student) return res.status(404).send('Student not found');
     res.json(student);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(400).send(err.message);
   }
 });
 
@@ -64,10 +56,10 @@ app.put('/students/:id', async (req, res) => {
 app.delete('/students/:id', async (req, res) => {
   try {
     const student = await Student.findByIdAndDelete(req.params.id);
-    if (!student) return res.status(404).json({ error: 'Student not found' });
+    if (!student) return res.status(404).send('Student not found');
     res.json(student);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).send(err.message);
   }
 });
 
