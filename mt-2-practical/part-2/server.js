@@ -1,18 +1,13 @@
-// Import express and mongoose.
 const express = require('express');
 const mongoose = require('mongoose');
 
-// Create the Express app and parse JSON bodies.
 const app = express();
 app.use(express.json());
 
-// Define the student schema.
 const studentSchema = new mongoose.Schema({ name: String, age: Number, course: String });
 
-// Use the students collection in studentDB.
 const Student = mongoose.model('Student', studentSchema, 'students');
 
-// Get all students.
 app.get('/students', async (req, res) => {
   try {
     res.json(await Student.find());
@@ -21,9 +16,9 @@ app.get('/students', async (req, res) => {
   }
 });
 
-// Get one student by id.
 app.get('/students/:id', async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('Invalid student id');
     const student = await Student.findById(req.params.id);
     if (!student) return res.status(404).send('Student not found');
     res.json(student);
@@ -44,6 +39,7 @@ app.post('/students', async (req, res) => {
 // Update a student by id.
 app.put('/students/:id', async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('Invalid student id');
     const student = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!student) return res.status(404).send('Student not found');
     res.json(student);
@@ -55,6 +51,7 @@ app.put('/students/:id', async (req, res) => {
 // Delete a student by id.
 app.delete('/students/:id', async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('Invalid student id');
     const student = await Student.findByIdAndDelete(req.params.id);
     if (!student) return res.status(404).send('Student not found');
     res.json(student);
