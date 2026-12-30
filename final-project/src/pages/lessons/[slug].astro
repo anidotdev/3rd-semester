@@ -1,0 +1,68 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import Button from '@/components/stratalui/ui/button';
+import Chip from '@/components/stratalui/ui/chip';
+import { getLessons } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((entry, index) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, index },
+  }));
+}
+
+const { entry, index } = Astro.props;
+const { Content } = await render(entry);
+const lessons = await getLessons();
+const next = lessons[(index + 1) % lessons.length];
+const lesson = entry.data;
+---
+
+<SiteLayout title={`${lesson.title} / tensorwren`} description={lesson.excerpt} active="lessons">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">{lesson.eyebrow} · {lesson.meta}</p>
+        <h1 class="h1">{lesson.title}</h1>
+        <p class="lead">{lesson.lead}</p>
+        <div class="detail-chips">
+          <Chip>{lesson.badge}</Chip>
+          {lesson.tags.map((tag) => <Chip size="sm">{tag}</Chip>)}
+        </div>
+      </header>
+
+      <div class="detail-body">
+        <section class="detail-section">
+          <p class="mono-label">01 / the idea</p>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+
+        {lesson.code && (
+          <section class="detail-section">
+            <p class="mono-label">02 / code</p>
+            <pre class="code-demo"><code>{lesson.code}</code></pre>
+            {lesson.note && (
+              <div class="note">
+                <span class="note-mark" aria-hidden="true">*</span>
+                <span>{lesson.note}</span>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      <nav class="detail-nav" aria-label="lesson pages">
+        <Button href="/lessons" variant="secondary" icon="arrow-left">all lessons</Button>
+        <Button href={`/lessons/${next.data.slug}`} variant="primary" iconAfter="arrow-right">
+          next: {next.data.title}
+        </Button>
+      </nav>
+    </Container>
+  </Section>
+</SiteLayout>

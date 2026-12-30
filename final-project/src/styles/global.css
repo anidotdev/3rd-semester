@@ -1,0 +1,12 @@
+@import "./stratalui.css";
+@import "../app/styles/theme.css";
+@import "../app/styles/pages.css";
+@import "../app/styles/course.css";
+@import "../app/styles/workspace.css";
+@import "../app/styles/design.css";
+@import "../app/styles/nav.css";
+@import "../app/styles/sheet.css";
+@import "../app/styles/shell.css";
+@import "../app/styles/sidebar.css";
+@import "../app/styles/home.css";
+@import "./stratalui/tokens/animations.css";

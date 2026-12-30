@@ -1,0 +1,68 @@
+---
+course: 'perceptron'
+slug: 'convergence'
+title: 'Convergence'
+summary: 'Train on a linearly separable set and check that it settles.'
+estimatedMinutes: 7
+starterCode: |
+  def predict(x, weights, bias):
+      total = sum(w * xi for w, xi in zip(weights, x)) + bias
+      return 1 if total >= 0 else 0
+
+  def update_rule(weights, bias, x, y, pred, lr=0.1):
+      error = y - pred
+      if error == 0:
+          return list(weights), bias
+      new_weights = [w + lr * error * xi for w, xi in zip(weights, x)]
+      return new_weights, bias + lr * error
+
+  def fit(X, y, epochs=10, lr=0.1):
+      weights = [0.0] * len(X[0])
+      bias = 0.0
+      errors = []
+      for _ in range(epochs):
+          mistakes = 0
+          for x, target in zip(X, y):
+              pred = predict(x, weights, bias)
+              if pred != target:
+                  mistakes += 1
+                  weights, bias = update_rule(weights, bias, x, target, pred, lr)
+          errors.append(mistakes)
+      return weights, bias, errors
+
+  def converged(X, y, weights, bias):
+      """Return True when every sample is classified correctly."""
+      # TODO
+      raise NotImplementedError
+tests:
+  - name: 'converges on a linearly separable AND set'
+    code: |
+      X = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]
+      y = [0, 0, 0, 1]
+      w, b, errors = fit(X, y, epochs=50, lr=0.1)
+      expect(errors[-1], 0)
+      expect(converged(X, y, w, b), True)
+  - name: 'returns False when a sample is misclassified'
+    code: |
+      expect(converged([[1.0, 0.0]], [1], [0.0, 0.0], -1.0), False)
+  - name: 'returns True when all samples match'
+    code: |
+      expect(converged([[1.0, 2.0]], [1], [1.0, 1.0], 0.0), True)
+---
+
+## the idea
+
+The perceptron convergence theorem says that if the training data is **linearly separable** — some line gets every point on the correct side — the algorithm makes only finitely many mistakes and eventually finds a separating line. It does not promise a particular number of epochs or a particular margin, only that some solution exists.
+
+`converged` is the stopping check you would use in practice:
+
+```python
+for x, target in zip(X, y):
+    if predict(x, weights, bias) != target:
+        return False
+return True
+```
+
+For the AND dataset, only $(1,1)$ is positive. A line like $x_1 + x_2 - 1.5 = 0$ separates it, so training reaches zero mistakes.
+
+When a dataset is not separable, `errors` will keep bouncing around instead of reaching zero. That is the setup for the next step.

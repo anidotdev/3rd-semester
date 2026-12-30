@@ -1,0 +1,44 @@
+---
+course: 'perceptron'
+slug: 'predict'
+title: 'Prediction'
+summary: 'Weighted sum, bias, and the step activation.'
+estimatedMinutes: 5
+starterCode: |
+  def predict(x, weights, bias):
+      """Return 1 if sum(w * xi) + bias >= 0, otherwise 0."""
+      # TODO: compute the weighted sum plus bias and apply the step function
+      raise NotImplementedError
+tests:
+  - name: 'predicts the positive side of the boundary'
+    code: |
+      expect(predict([2.0, -1.0], [0.5, 0.5], 0.0), 1)
+  - name: 'predicts the negative side of the boundary'
+    code: |
+      expect(predict([0.0, 0.0], [1.0, 1.0], -1.0), 0)
+  - name: 'a zero weighted sum counts as positive'
+    code: |
+      expect(predict([1.0, 0.0], [1.0, 0.0], -1.0), 1)
+  - name: 'applies the bias to every input'
+    code: |
+      expect(predict([1.0, 1.0], [0.0, 0.0], 0.0001), 1)
+      expect(predict([1.0, 1.0], [0.0, 0.0], -0.0001), 0)
+---
+
+## the idea
+
+A perceptron takes a vector $x \in \mathbb{R}^d$, a weight vector $w$, and a bias $b$. It first computes a linear score:
+
+$$
+z = w \cdot x + b = \sum_{i=1}^{d} w_i x_i + b.
+$$
+
+Then it applies the step activation:
+
+$$
+\hat{y} = \begin{cases} 1 & z \ge 0 \\ 0 & z < 0. \end{cases}
+$$
+
+Geometrically, the equation $w \cdot x + b = 0$ is a line (or a hyperplane in higher dimensions). The weights set the direction of the line's normal, and the bias shifts it away from the origin. Everything the perceptron can learn comes from moving that one line.
+
+The dot product is just a loop in the small version. No numpy is needed for this step.

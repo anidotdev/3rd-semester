@@ -1,0 +1,315 @@
+/* ============================================================
+   navbar
+   Four layouts: full, compact search, search icon, icon only.
+   ============================================================ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid transparent;
+  background: var(--paper);
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  container-type: inline-size;
+}
+
+.nav.is-scrolled {
+  border-bottom-color: var(--hairline);
+  background: var(--nav-scrim);
+  backdrop-filter: blur(12px) saturate(1.5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+}
+
+.nav-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+  height: 60px;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* wordmark: pixel type, a block cursor, glitch on hover */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  flex: none;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wordmark-type {
+  font-family: var(--font-pixel);
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wordmark-cursor {
+  flex: none;
+  width: 7px;
+  height: 14px;
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-cursor {
+    animation: cursor-blink 1.1s steps(2, start) infinite;
+  }
+}
+
+@keyframes cursor-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* search: a terminal prompt, not an icon in a circle */
+.nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 240px;
+  min-width: 132px;
+  height: 40px;
+  padding-inline: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--wash);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.nav-search-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-search-kbd {
+  flex: none;
+}
+
+.nav-search-icon {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink-90);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .nav-search:hover,
+  .nav-search-icon:hover {
+    border-color: var(--hairline-strong);
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+  }
+}
+
+/* links */
+.nav-links {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 20px);
+  margin-left: auto;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--muted-strong);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.nav-link.is-active {
+  color: var(--signal-ink);
+}
+
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--ink);
+  }
+}
+
+.nav-discord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  color: var(--muted-strong);
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .nav-discord:hover {
+    color: var(--ink);
+    background: var(--wash-strong);
+  }
+}
+
+/* actions */
+.nav-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.nav-actions .btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.nav-avatar {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink-90);
+  cursor: pointer;
+}
+
+.nav-login,
+.nav-cta {
+  display: inline-flex;
+}
+
+/* 768 to 1099: the links, discord and login move into the sheet */
+@media (max-width: 1099px) {
+  .nav-links,
+  .nav-actions .nav-login {
+    display: none;
+  }
+
+  .nav-burger {
+    display: inline-flex;
+  }
+
+  .nav-search {
+    flex: 1 1 240px;
+    max-width: 320px;
+  }
+
+  .nav-search-kbd {
+    display: none;
+  }
+}
+
+/* 480 to 767: the search field becomes an icon */
+@media (min-width: 480px) and (max-width: 767px) {
+  .nav-search {
+    display: none;
+  }
+
+  .nav-search-icon {
+    display: inline-flex;
+  }
+
+  .nav-cta {
+    padding-inline: 12px;
+  }
+}
+
+/* below 480: login and get started move into the sheet */
+@media (max-width: 479px) {
+  .nav-search {
+    display: none;
+  }
+
+  .nav-search-icon {
+    display: inline-flex;
+  }
+
+  .nav-actions .nav-cta {
+    display: none;
+  }
+}
+
+/* The /design previews are narrower than the viewport, so they use their own width. */
+@container (max-width: 1099px) {
+  .nav-frame .nav-links,
+  .nav-state .nav-links,
+  .nav-frame .nav-login,
+  .nav-state .nav-login,
+  .nav-frame .nav-search-kbd,
+  .nav-state .nav-search-kbd {
+    display: none;
+  }
+
+  .nav-frame .nav-burger,
+  .nav-state .nav-burger {
+    display: inline-flex;
+  }
+}
+
+@container (max-width: 767px) {
+  .nav-frame .nav-search,
+  .nav-state .nav-search {
+    display: none;
+  }
+
+  .nav-frame .nav-search-icon,
+  .nav-state .nav-search-icon {
+    display: inline-flex;
+  }
+}
+
+@container (max-width: 479px) {
+  .nav-frame .nav-cta,
+  .nav-state .nav-cta {
+    display: none;
+  }
+}

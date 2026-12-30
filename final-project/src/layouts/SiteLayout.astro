@@ -1,0 +1,238 @@
+---
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+
+import AppTopbar from '../components/nav/AppTopbar.astro';
+import AppSidebar from '../components/nav/AppSidebar.astro';
+import BaselineCommandPalette from '../components/ui/BaselineCommandPalette';
+import { getSearchGroups } from '../lib/search';
+import { getCourses, getCourseWithSteps } from '../lib/content';
+
+export interface Props {
+  title: string;
+  description?: string;
+  paletteId?: string;
+  active?: string;
+  layout?: 'app' | 'workspace';
+}
+
+const {
+  title,
+  description = 'Learn ML by building it. Derivations, from-scratch code, short lessons.',
+  paletteId = 'site-palette',
+  active = '',
+  layout = 'app',
+} = Astro.props;
+
+const searchGroups = await getSearchGroups();
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = path === '/';
+const isWorkspace = layout === 'workspace';
+const sidebarId = 'app-sidebar';
+const segments = path
+  .split('/')
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((segment) => decodeURIComponent(segment).replace(/-/g, ' '));
+const crumb = segments.length ? segments.join(' / ') : active;
+
+const courses = await getCourses();
+const sidebarModels = await Promise.all(
+  courses.map(async (course) => {
+    const data = await getCourseWithSteps(course.data.slug);
+    return {
+      slug: course.data.slug,
+      title: course.data.title,
+      eyebrow: course.data.eyebrow,
+      steps: (data?.steps ?? []).map((step) => ({ slug: step.slug, title: step.title })),
+    };
+  }),
+);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      // Dark is the default; resolve the stored choice before paint to avoid a flash.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('tw-theme') === 'light' ? 'light' : 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+  </head>
+  <body
+    class:list={[
+      'site-page',
+      !isHome && 'app-page',
+      isWorkspace && 'workspace-page',
+    ]}
+  >
+    <a class="skip-link" href="#main">skip to content</a>
+    <AppTopbar sidebarId={sidebarId} crumb={crumb} rail={isWorkspace} />
+    <AppSidebar id={sidebarId} path={path} models={sidebarModels} />
+    <div class="sidebar-scrim" data-sidebar-scrim></div>
+    <main id="main" class:list={[!isHome && 'app-main', isWorkspace && 'workspace-main']}>
+      <slot />
+    </main>
+    {
+      !isWorkspace && (
+        <footer class="site-footer">
+          <div class="footer-inner">
+            <div class="footer-brand">
+              <span class="wordmark-type">tensorwren</span>
+              <p class="mono-label">
+                learn ml by building it. two from-scratch courses, lessons, papers and a weekly
+                digest.
+              </p>
+            </div>
+            <nav class="footer-links" aria-label="footer">
+              <a href="/models">models</a>
+              <a href="/lessons">lessons</a>
+              <a href="/papers">papers</a>
+              <a href="/digest">digest</a>
+              <a href="/collab">collab</a>
+            </nav>
+          </div>
+        </footer>
+      )
+    }
+    <BaselineCommandPalette client:load id={paletteId} groups={searchGroups} />
+    <script>
+      import { openCommandPalette } from '@/components/stratalui/ui/command-palette';
+      import { currentTheme, toggleTheme } from '../lib/theme';
+
+      const palette = document.querySelector<HTMLDialogElement>('dialog.palette');
+      document.querySelectorAll<HTMLElement>('[data-search-trigger]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          if (palette) openCommandPalette(palette.id);
+        });
+      });
+      document.addEventListener('keydown', (event) => {
+        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+        if (palette?.open) return;
+        event.preventDefault();
+        if (palette) openCommandPalette(palette.id);
+      });
+
+      /* ---------- theme: dark default, light supported ---------- */
+      const syncThemeUi = () => {
+        const theme = currentTheme();
+        document.querySelectorAll<HTMLElement>('[data-theme-label]').forEach((label) => {
+          label.textContent = theme;
+        });
+        document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(theme === 'light'));
+        });
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', theme === 'light' ? '#ffffff' : '#0b0b0c');
+      };
+      document.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement | null)?.closest('[data-theme-toggle]')) toggleTheme();
+      });
+      window.addEventListener('tw-theme', syncThemeUi);
+      syncThemeUi();
+
+      /* ---------- sidebar: persistent rail >=1024px, drawer below ---------- */
+      const sidebar = document.getElementById('app-sidebar');
+      const scrim = document.querySelector<HTMLElement>('[data-sidebar-scrim]');
+      const drawerToggle = document.getElementById('app-sidebar-toggle');
+      const railToggle = document.getElementById('app-sidebar-rail-toggle');
+      const desktop = window.matchMedia('(min-width: 1024px)');
+      let drawerOpen = false;
+
+      const pageRegions = () =>
+        [
+          document.querySelector('.app-topbar'),
+          document.getElementById('main'),
+          document.querySelector('.site-footer'),
+        ].filter((el): el is HTMLElement => Boolean(el));
+
+      const setInert = (on: boolean) => {
+        pageRegions().forEach((el) => {
+          if (on) el.setAttribute('inert', '');
+          else el.removeAttribute('inert');
+        });
+      };
+
+      const openDrawer = () => {
+        if (desktop.matches || drawerOpen || !sidebar) return;
+        drawerOpen = true;
+        document.body.classList.add('sidebar-open');
+        sidebar.classList.add('is-open');
+        scrim?.classList.add('is-open');
+        drawerToggle?.setAttribute('aria-expanded', 'true');
+        setInert(true);
+        sidebar.querySelector<HTMLElement>('[data-sidebar-close]')?.focus();
+      };
+
+      const closeDrawer = (restoreFocus = true) => {
+        if (!drawerOpen || !sidebar) return;
+        drawerOpen = false;
+        document.body.classList.remove('sidebar-open');
+        sidebar.classList.remove('is-open');
+        scrim?.classList.remove('is-open');
+        drawerToggle?.setAttribute('aria-expanded', 'false');
+        setInert(false);
+        if (restoreFocus) drawerToggle?.focus();
+      };
+
+      drawerToggle?.addEventListener('click', () => (drawerOpen ? closeDrawer() : openDrawer()));
+      scrim?.addEventListener('click', () => closeDrawer());
+      sidebar?.querySelector('[data-sidebar-close]')?.addEventListener('click', () => closeDrawer());
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && drawerOpen) closeDrawer();
+      });
+      // Auth buttons request an immediate close so Clerk's modal opens above the page.
+      document.addEventListener('sidebar:close', () => closeDrawer(false));
+      desktop.addEventListener('change', () => {
+        if (desktop.matches) closeDrawer(false);
+      });
+
+      /* ---------- editor pages: hide/show the rail, remembered ---------- */
+      const RAIL_KEY = 'tw-sidebar-rail';
+      const syncRailUi = (hidden: boolean) => {
+        railToggle?.setAttribute('aria-pressed', String(hidden));
+        railToggle?.setAttribute('aria-label', hidden ? 'Show sidebar' : 'Hide sidebar');
+      };
+      const readRail = () => {
+        try {
+          return localStorage.getItem(RAIL_KEY) === 'hidden';
+        } catch {
+          return false;
+        }
+      };
+      const hiddenRail = readRail();
+      document.body.classList.toggle('sidebar-rail-hidden', hiddenRail);
+      syncRailUi(hiddenRail);
+      railToggle?.addEventListener('click', () => {
+        const hidden = !document.body.classList.contains('sidebar-rail-hidden');
+        document.body.classList.toggle('sidebar-rail-hidden', hidden);
+        syncRailUi(hidden);
+        try {
+          localStorage.setItem(RAIL_KEY, hidden ? 'hidden' : 'shown');
+        } catch {
+          /* storage can be unavailable; the rail still toggles for this session */
+        }
+      });
+    </script>
+    <script>
+      import '../scripts/ui';
+      import '../scripts/progress-ui';
+    </script>
+  </body>
+</html>

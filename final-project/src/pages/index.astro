@@ -1,0 +1,202 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Button from '@/components/stratalui/ui/button';
+import Chip from '@/components/stratalui/ui/chip';
+import StatusBadge from '@/components/stratalui/ui/status-badge';
+import Container from '@/components/stratalui/ui/container';
+import ContentCard from '@/components/stratalui/cards/content-card';
+import GlitchText from '@/components/stratalui/ascii/glitch-text';
+import AsciiField from '@/components/stratalui/ascii/ascii-field';
+import { getCourses, getLessons, getPapers, getDigestIssues } from '../lib/content';
+
+const courses = await getCourses();
+const lessons = await getLessons();
+const papers = await getPapers();
+const issues = await getDigestIssues();
+const totalSteps = courses.reduce((count, course) => count + course.data.steps.length, 0);
+const latestIssue = issues[0];
+const latestLabel = latestIssue.data.eyebrow.replace(' / ', ' ');
+---
+
+<SiteLayout title="tensorwren" description="Build autograd and a perceptron from scratch. Math, Python, and browser tests.">
+  <section class="hero">
+    <div class="ascii-hero-field" aria-hidden="true">
+      <AsciiField shape="descent" cols={54} rows={18} seed={4} />
+    </div>
+
+    <StatusBadge>building in public</StatusBadge>
+
+    <h1 class="display hero-title">
+      learn by <GlitchText text="building" client:load />
+    </h1>
+
+    <p class="lead hero-lead">
+      Build autograd and a perceptron from scratch. Read the math, edit the Python, and run tests in
+      your browser—no ML frameworks hiding the work.
+    </p>
+
+    <div class="hero-actions">
+      <Button href="/models" variant="primary" iconAfter="arrow-right">explore models</Button>
+      <Button href={`/lessons/${lessons[0].data.slug}`} variant="secondary">start a lesson</Button>
+    </div>
+
+    <div class="hero-meta">
+      <Chip>{courses.length} courses · {totalSteps} steps</Chip>
+      <Chip>math + code</Chip>
+      <Chip>runs in browser</Chip>
+    </div>
+  </section>
+
+  <section class="home-section" id="courses">
+    <Container>
+      <div class="section-head">
+        <p class="mono-label">models</p>
+        <h2 class="h2">start with a course</h2>
+      </div>
+
+      <div class="home-course-grid">
+        {courses.map((course) => (
+          <ContentCard
+            href={`/models/${course.data.slug}`}
+            glyph={course.data.glyph}
+            eyebrow={course.data.eyebrow}
+            title={course.data.title}
+            excerpt={course.data.summary}
+            tags={course.data.tags}
+            meta={`${course.data.steps.length} steps`}
+            badge={course.data.difficulty}
+          />
+        ))}
+      </div>
+      <p class="home-note">
+        Each step has a short derivation, starter Python, and browser tests.
+      </p>
+    </Container>
+  </section>
+
+  <section class="home-section" id="step-preview">
+    <Container>
+      <div class="section-head">
+        <p class="mono-label">inside a step</p>
+        <h2 class="h2">read the math, then make it run</h2>
+      </div>
+
+      <div class="step-preview">
+        <div class="preview-panel">
+          <p class="mono-label">derivation</p>
+          <p class="preview-copy">
+            A <code>Value</code> wraps one scalar and tracks three things: <code>.data</code> is the
+            number, <code>.grad</code> is the derivative, and <code>._prev</code> holds the parents
+            that produced it.
+          </p>
+          <p class="preview-formula">dL/dx = dL/df · df/dg · dg/dx</p>
+        </div>
+
+        <div class="preview-panel preview-code">
+          <p class="mono-label">value-node.py</p>
+          <pre class="code-snippet" aria-label="Python starter code for the Value node"><code>{/* highlighted starter code */}<span class="tok-kw">class</span> <span class="tok-fn">Value</span>:
+    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(self, data):
+        self.data = data
+        self.grad = <span class="tok-num">0.0</span>
+        self._prev = <span class="tok-fn">set</span>()
+
+    <span class="tok-kw">def</span> <span class="tok-fn">__add__</span>(self, other):
+        out = <span class="tok-fn">Value</span>(self.data + other.data)
+        out._prev = &#123;self, other&#125;
+        <span class="tok-kw">return</span> out</code></pre>
+          <div class="preview-output">
+            <p class="mono-label">tests</p>
+            <ul class="test-list">
+              <li><span aria-hidden="true">✓</span> stores the scalar data</li>
+              <li><span aria-hidden="true">✓</span> gradient starts at zero</li>
+              <li><span aria-hidden="true">✓</span> _prev starts as an empty set</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-links-row">
+        <a class="text-link" href="/models/autograd/value-node">
+          try step 01 <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </Container>
+  </section>
+
+  <section class="home-section" id="library">
+    <Container>
+      <div class="section-head">
+        <p class="mono-label">library</p>
+        <h2 class="h2">short lessons and paper notes</h2>
+      </div>
+
+      <div class="library-grid">
+        <div class="library-panel">
+          <div class="library-head">
+            <p class="mono-label">short lessons</p>
+            <a class="text-link" href="/lessons">all lessons <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="library-list">
+            {lessons.map((lesson) => (
+              <li>
+                <a class="library-item" href={`/lessons/${lesson.data.slug}`}>
+                  <span class="library-item-meta">
+                    {lesson.data.eyebrow} · {lesson.data.meta}
+                  </span>
+                  <span class="library-item-title">{lesson.data.title}</span>
+                  <span class="library-item-excerpt">{lesson.data.excerpt}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="library-panel">
+          <div class="library-head">
+            <p class="mono-label">paper notes</p>
+            <a class="text-link" href="/papers">all papers <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="library-list">
+            {papers.map((paper) => (
+              <li>
+                <a class="library-item" href={`/papers/${paper.data.slug}`}>
+                  <span class="library-item-meta">
+                    {paper.data.eyebrow} · {paper.data.meta}
+                  </span>
+                  <span class="library-item-title">{paper.data.title}</span>
+                  <span class="library-item-excerpt">{paper.data.excerpt}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="home-section" id="digest">
+    <Container>
+      <div class="digest-banner">
+        <div class="digest-copy">
+          <p class="mono-label">weekly ai digest / {latestLabel}</p>
+          <h2 class="h3 digest-title">
+            <a href={`/digest/${latestIssue.data.slug}`}>{latestIssue.data.title}</a>
+          </h2>
+          <p class="digest-excerpt">{latestIssue.data.excerpt}</p>
+        </div>
+        <div class="digest-actions">
+          <Button href={`/digest/${latestIssue.data.slug}`} variant="secondary" iconAfter="arrow-right">
+            read {latestLabel}
+          </Button>
+          <a class="text-link" href="/digest">all issues <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="home-links-row home-links-end">
+        <a class="text-link" href="/collab">
+          request a topic <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </Container>
+  </section>
+</SiteLayout>

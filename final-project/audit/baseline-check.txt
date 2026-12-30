@@ -1,0 +1,20 @@
+
+[96msrc/lib/progress.ts[0m:[93m100[0m:[93m10[0m - [93mwarning[0m[90m ts(80006): [0mThis may be converted to an async function.
+
+[7m100[0m function readDbAll(): Promise<StepProgress[]> {
+[7m   [0m [93m         ~~~~~~~~~[0m
+[96msrc/lib/progress.ts[0m:[93m81[0m:[93m10[0m - [93mwarning[0m[90m ts(80006): [0mThis may be converted to an async function.
+
+[7m81[0m function readDb(key: string): Promise<StepProgress | undefined> {
+[7m  [0m [93m         ~~~~~~[0m
+
+[96msrc/pages/design.astro[0m:[93m5[0m:[93m1[0m - [93mwarning[0m[90m ts(6133): [0m'Icon' is declared but its value is never read.
+
+[7m5[0m import Icon from '@/components/stratalui/ui/icon';
+[7m [0m [93m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+Result (164 files): 
+- 0 errors
+- 0 warnings
+- 12 hints
+

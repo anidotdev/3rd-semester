@@ -1,0 +1,41 @@
+---
+slug: 'chain-rule'
+eyebrow: 'lesson / 01'
+title: 'the chain rule in one line'
+excerpt: 'Two functions, one derivative, no hand-waving.'
+tags:
+  - 'math'
+badge: 'intro'
+meta: '8 min'
+glyph: |
+  f -> g
+   |     |
+  df  * dg
+  -----
+lead: 'One derivative of a composition, applied as many times as you have layers.'
+code: |
+  def compose(x):
+      g = 3 * x
+      return g ** 2
+
+  # d/dx = 2*g * 3 = 18 at x = 1
+note: 'Autograd is this rule on a graph of operations, not a new kind of calculus.'
+---
+
+If $y = f(g(x))$, the derivative of the composition is
+
+$$
+\frac{dy}{dx} = \frac{df}{dg}\bigg|_{g=g(x)} \cdot \frac{dg}{dx}.
+$$
+
+Each link in the chain contributes one factor. Write every factor next to the operation that produced it, then multiply from the output back to the input.
+
+## worked example
+
+Take $g(x) = 3x$ and $f(g) = g^2$, so $y = (3x)^2 = 9x^2$.
+
+- The outer derivative is $\frac{df}{dg} = 2g$.
+- The inner derivative is $\frac{dg}{dx} = 3$.
+- At $x = 1$, $g = 3$, so $\frac{dy}{dx} = 2 \cdot 3 \cdot 3 = 18$.
+
+That is the whole mechanism behind the autograd course: each `Value` stores its local derivative, and the backward pass multiplies the incoming gradient by that local factor and sums over paths.

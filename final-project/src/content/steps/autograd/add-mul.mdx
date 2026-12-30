@@ -1,0 +1,73 @@
+---
+course: 'autograd'
+slug: 'add-mul'
+title: '+ and * with local derivatives'
+summary: 'Build operations that return a new Value and remember _backward.'
+estimatedMinutes: 8
+starterCode: |
+  class Value:
+      def __init__(self, data):
+          self.data = data
+          self.grad = 0.0
+          self._prev = set()
+          self._backward = lambda: None
+
+      def __add__(self, other):
+          # TODO: return a new Value and wire up its _prev and _backward
+          raise NotImplementedError
+
+      def __mul__(self, other):
+          # TODO: return a new Value and wire up its _prev and _backward
+          raise NotImplementedError
+tests:
+  - name: 'add returns the sum and links both parents'
+    code: |
+      a = Value(2.0)
+      b = Value(-3.0)
+      c = a + b
+      expect(c.data, -1.0)
+      expect(a in c._prev and b in c._prev, True)
+  - name: 'add passes the incoming gradient to both parents'
+    code: |
+      a = Value(2.0)
+      b = Value(-3.0)
+      c = a + b
+      c.grad = 1.0
+      c._backward()
+      expect_close(a.grad, 1.0)
+      expect_close(b.grad, 1.0)
+  - name: 'mul returns the product and links both parents'
+    code: |
+      a = Value(4.0)
+      b = Value(-2.5)
+      c = a * b
+      expect_close(c.data, -10.0)
+      expect(a in c._prev and b in c._prev, True)
+  - name: 'mul multiplies the incoming gradient by the other operand'
+    code: |
+      a = Value(2.0)
+      b = Value(-3.0)
+      c = a * b
+      c.grad = 1.0
+      c._backward()
+      expect_close(a.grad, -3.0)
+      expect_close(b.grad, 2.0)
+---
+
+## the idea
+
+An operation takes two `Value` nodes and returns a third. The new node remembers both parents so the graph is not lost, and it stores a small function `_backward` that knows the **local** derivative.
+
+For addition, the output is $c = a + b$, so both local derivatives are one:
+
+$$
+\frac{\partial c}{\partial a} = 1, \qquad \frac{\partial c}{\partial b} = 1.
+$$
+
+For multiplication, the output is $c = a \cdot b$:
+
+$$
+\frac{\partial c}{\partial a} = b, \qquad \frac{\partial c}{\partial b} = a.
+$$
+
+When `_backward()` is called on the output, it multiplies the incoming gradient `out.grad` by each local derivative and adds the result to the parent gradients. Calling `_backward()` by hand is enough for this step; the next step will order the whole graph automatically.

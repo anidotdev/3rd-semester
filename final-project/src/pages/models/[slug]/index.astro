@@ -1,0 +1,91 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import Button from '@/components/stratalui/ui/button';
+import Chip from '@/components/stratalui/ui/chip';
+import StatusBadge from '@/components/stratalui/ui/status-badge';
+import { getCourseWithSteps, getCourses } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const courses = await getCourses();
+  return courses.map((course, index) => ({
+    params: { slug: course.data.slug },
+    props: {
+      courseSlug: course.data.slug,
+      nextSlug: courses[(index + 1) % courses.length].data.slug,
+    },
+  }));
+}
+
+const { courseSlug, nextSlug } = Astro.props;
+const data = await getCourseWithSteps(courseSlug);
+if (!data) throw new Error(`unknown course: ${courseSlug}`);
+const { course, steps } = data;
+const nextCourse = (await getCourses()).find((item) => item.data.slug === nextSlug);
+---
+
+<SiteLayout title={`${course.data.title} / tensorwren`} description={course.data.summary} active="models">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">{course.data.eyebrow} · {course.data.difficulty} · {steps.length} steps</p>
+        <h1 class="h1">{course.data.title}</h1>
+        <p class="lead">{course.data.summary}</p>
+        <div class="detail-chips">
+          <Chip>{course.data.difficulty}</Chip>
+          {course.data.tags.map((tag) => <Chip size="sm">{tag}</Chip>)}
+        </div>
+      </header>
+
+      <ol class="course-map" aria-label={`${course.data.title} course map`}>
+        {
+          steps.map((step, index) => (
+            <li class="course-map-item">
+              <a class="course-node" href={`/models/${course.data.slug}/${step.slug}`}>
+                <span class="course-node-index">{String(index + 1).padStart(2, '0')}</span>
+                <div class="course-node-body">
+                  <div class="course-node-head">
+                    <h2 class="course-node-title">{step.title}</h2>
+                    <span
+                      class="step-status-wrap"
+                      data-progress-model={course.data.slug}
+                      data-progress-step={step.slug}
+                      data-status="not_started"
+                    >
+                      <StatusBadge className="step-status">
+                        <span data-status-label>not started</span>
+                      </StatusBadge>
+                    </span>
+                  </div>
+                  <p class="course-node-summary">{step.summary}</p>
+                  <div class="course-node-meta">
+                    <span>
+                      {step.estimatedMinutes ? `${step.estimatedMinutes} min` : 'step'} · {step.slug}
+                    </span>
+                    <span class="course-node-arrow" aria-hidden="true">→</span>
+                  </div>
+                </div>
+              </a>
+              {index < steps.length - 1 && (
+                <div class="course-connector" aria-hidden="true">
+                  <span>│</span>
+                  <span>▼</span>
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+
+      <nav class="detail-nav" aria-label="model courses">
+        <Button href="/models" variant="secondary" icon="arrow-left">all models</Button>
+        {nextCourse && (
+          <Button href={`/models/${nextCourse.data.slug}`} variant="primary" iconAfter="arrow-right">
+            next: {nextCourse.data.title}
+          </Button>
+        )}
+      </nav>
+    </Container>
+  </Section>
+</SiteLayout>

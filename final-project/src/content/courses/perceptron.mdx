@@ -1,0 +1,45 @@
+---
+title: 'perceptron from scratch'
+slug: 'perceptron'
+summary: 'Implement the original linear classifier: prediction, update rule, training loop, convergence, and the XOR wall.'
+difficulty: 'intro'
+accent: 'orange'
+eyebrow: 'model / 02'
+tags:
+  - 'derivation'
+  - 'code'
+glyph: |
+    o---o
+     \ /
+      o
+lead: 'The simplest learning algorithm that still teaches the core loop: predict, compare, update.'
+derivation:
+  - 'A perceptron sums weighted inputs and a bias, then applies a step function. The prediction is one or zero depending on which side of the boundary the point falls.'
+  - 'When a sample is misclassified, the weights move a little toward the correct class by adding the learning rate times the error times the input. Repeat over the dataset until no errors remain.'
+code: |
+  def predict(x, weights, bias):
+      total = sum(w * xi for w, xi in zip(weights, x)) + bias
+      return 1 if total >= 0 else 0
+note: 'One layer draws one straight line. XOR needs a bend, which is why hidden layers and non-linearities exist.'
+steps:
+  - slug: 'predict'
+    title: 'Prediction'
+    summary: 'Weighted sum, bias, and the step activation.'
+    estimatedMinutes: 5
+  - slug: 'update-rule'
+    title: 'The update rule'
+    summary: 'Move the weights on misclassified samples.'
+    estimatedMinutes: 6
+  - slug: 'fit-loop'
+    title: 'Training loop'
+    summary: 'Iterate over epochs and track the error count.'
+    estimatedMinutes: 8
+  - slug: 'convergence'
+    title: 'Convergence'
+    summary: 'Train on a linearly separable set and check that it settles.'
+    estimatedMinutes: 7
+  - slug: 'xor-limit'
+    title: 'The XOR limit'
+    summary: 'See where one straight line fails and why non-linearity matters.'
+    estimatedMinutes: 8
+---

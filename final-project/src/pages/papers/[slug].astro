@@ -1,0 +1,68 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import Button from '@/components/stratalui/ui/button';
+import Chip from '@/components/stratalui/ui/chip';
+import { getPapers } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const papers = await getPapers();
+  return papers.map((entry, index) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, index },
+  }));
+}
+
+const { entry, index } = Astro.props;
+const { Content } = await render(entry);
+const papers = await getPapers();
+const next = papers[(index + 1) % papers.length];
+const paper = entry.data;
+---
+
+<SiteLayout title={`${paper.title} / tensorwren`} description={paper.excerpt} active="papers">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">{paper.eyebrow} · {paper.meta}</p>
+        <h1 class="h1">{paper.title}</h1>
+        <p class="lead">{paper.lead}</p>
+        <div class="detail-chips">
+          <Chip>{paper.badge}</Chip>
+          {paper.tags.map((tag) => <Chip size="sm">{tag}</Chip>)}
+        </div>
+      </header>
+
+      <div class="detail-body">
+        <section class="detail-section">
+          <p class="mono-label">01 / the paper</p>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+
+        {paper.code && (
+          <section class="detail-section">
+            <p class="mono-label">02 / in code</p>
+            <pre class="code-demo"><code>{paper.code}</code></pre>
+            {paper.note && (
+              <div class="note">
+                <span class="note-mark" aria-hidden="true">*</span>
+                <span>{paper.note}</span>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      <nav class="detail-nav" aria-label="paper pages">
+        <Button href="/papers" variant="secondary" icon="arrow-left">all papers</Button>
+        <Button href={`/papers/${next.data.slug}`} variant="primary" iconAfter="arrow-right">
+          next: {next.data.title}
+        </Button>
+      </nav>
+    </Container>
+  </Section>
+</SiteLayout>

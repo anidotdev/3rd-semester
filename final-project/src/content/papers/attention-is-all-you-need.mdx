@@ -1,0 +1,35 @@
+---
+slug: 'attention-is-all-you-need'
+eyebrow: 'paper / 01'
+title: 'attention is all you need'
+excerpt: 'The paper that made attention the whole model.'
+tags:
+  - 'transformers'
+  - 'attention'
+badge: 'foundational'
+meta: '2017 / 12 min'
+glyph: |
+  q  k  v
+   \ | /
+    scores
+    [x]
+lead: 'The paper that replaced recurrence with attention and made sequences parallel.'
+code: |
+  def multi_head(x, heads):
+      parts = [attention(project(x, i))
+               for i in range(heads)]
+      return project_out(concat(parts, axis=-1))
+note: 'The scaled dot product is one line in the paper and the reason training stays stable.'
+---
+
+Earlier sequence models stepped through tokens one at a time. This paper connects every position to every other with attention, so the whole sequence can be processed in parallel.
+
+## scaled dot-product attention
+
+For queries $Q$, keys $K$, and values $V$:
+
+$$
+\text{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V.
+$$
+
+The divisor $\sqrt{d_k}$ keeps the variance of the dot products near one, which stops softmax from saturating. Multi-head attention runs several attention functions in parallel with their own learned projections; position is added separately because attention alone is order-agnostic.

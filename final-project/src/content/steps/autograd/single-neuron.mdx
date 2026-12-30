@@ -1,0 +1,143 @@
+---
+course: 'autograd'
+slug: 'single-neuron'
+title: 'A single neuron'
+summary: 'Compose the operations into a forward pass and backpropagate through it.'
+estimatedMinutes: 10
+starterCode: |
+  import math
+
+  class Value:
+      def __init__(self, data):
+          self.data = data
+          self.grad = 0.0
+          self._prev = set()
+          self._backward = lambda: None
+
+      def __add__(self, other):
+          out = Value(self.data + other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad
+              other.grad += out.grad
+
+          out._backward = _backward
+          return out
+
+      def __mul__(self, other):
+          out = Value(self.data * other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad * other.data
+              other.grad += out.grad * self.data
+
+          out._backward = _backward
+          return out
+
+      def backward(self):
+          topo = []
+          visited = set()
+
+          def build(v):
+              if v not in visited:
+                  visited.add(v)
+                  for parent in v._prev:
+                      build(parent)
+                  topo.append(v)
+
+          build(self)
+          self.grad = 1.0
+          for node in reversed(topo):
+              node._backward()
+
+      def __pow__(self, other):
+          out = Value(self.data ** other)
+          out._prev = {self}
+
+          def _backward():
+              self.grad += out.grad * other * (self.data ** (other - 1))
+
+          out._backward = _backward
+          return out
+
+      def relu(self):
+          out = Value(self.data if self.data > 0 else 0.0)
+          out._prev = {self}
+
+          def _backward():
+              if self.data > 0:
+                  self.grad += out.grad
+
+          out._backward = _backward
+          return out
+
+      def tanh(self):
+          t = math.tanh(self.data)
+          out = Value(t)
+          out._prev = {self}
+
+          def _backward():
+              self.grad += out.grad * (1 - t ** 2)
+
+          out._backward = _backward
+          return out
+
+  def neuron(xs, ws, bias):
+      """Return tanh(sum(ws[i] * xs[i]) + bias).
+      xs, ws are lists of Value; bias is a Value.
+      """
+      # TODO: compose the Value operations into a forward pass
+      raise NotImplementedError
+tests:
+  - name: 'neuron computes the weighted sum through tanh'
+    code: |
+      xs = [Value(1.0), Value(2.0)]
+      ws = [Value(0.5), Value(-1.0)]
+      bias = Value(0.25)
+      out = neuron(xs, ws, bias)
+      expect_close(out.data, math.tanh(-1.25))
+  - name: 'backward reaches weights, inputs, and bias'
+    code: |
+      xs = [Value(1.0), Value(2.0)]
+      ws = [Value(0.5), Value(-1.0)]
+      bias = Value(0.25)
+      out = neuron(xs, ws, bias)
+      out.backward()
+      g = 1 - math.tanh(-1.25) ** 2
+      expect_close(ws[0].grad, g * 1.0)
+      expect_close(ws[1].grad, g * 2.0)
+      expect_close(xs[0].grad, g * 0.5)
+      expect_close(xs[1].grad, g * -1.0)
+      expect_close(bias.grad, g)
+  - name: 'works with a single input'
+    code: |
+      out = neuron([Value(0.0)], [Value(2.0)], Value(-0.5))
+      expect_close(out.data, math.tanh(-0.5))
+---
+
+## the idea
+
+A neuron is just a composition of the pieces from the earlier steps:
+
+$$
+z = \sum_i w_i x_i + b, \qquad a = \tanh(z).
+$$
+
+In code, start with the bias and add each product:
+
+```python
+total = bias
+for x, w in zip(xs, ws):
+    total = total + w * x
+return total.tanh()
+```
+
+The forward pass builds a small graph. Calling `out.backward()` walks that graph in reverse topological order and fills `.grad` on every weight, input, and the bias using the chain rule:
+
+$$
+\frac{\partial a}{\partial w_i} = (1 - \tanh^2(z)) \cdot x_i, \qquad \frac{\partial a}{\partial b} = 1 - \tanh^2(z).
+$$
+
+This is the final step of the course. The tests here are cumulative: they re-run every earlier check alongside the neuron tests, so all six steps need to work together.

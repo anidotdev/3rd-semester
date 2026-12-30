@@ -1,0 +1,36 @@
+---
+slug: 'linear-separability'
+eyebrow: 'lesson / 02'
+title: 'dot products and linear separability'
+excerpt: 'Why one perceptron draws one straight line, and what XOR breaks.'
+tags:
+  - 'math'
+  - 'fundamentals'
+badge: 'intro'
+meta: '7 min'
+glyph: |
+  o  |  o
+  ---+---
+  o  |  o
+lead: 'A dot product measures which side of a line a point falls on.'
+code: |
+  def side(x, weights, bias):
+      score = sum(w * xi for w, xi in zip(weights, x)) + bias
+      return 1 if score >= 0 else 0
+note: 'One linear layer can only draw one boundary; hidden non-linear layers bend it.'
+---
+
+For vectors $w$ and $x$,
+
+$$
+w \cdot x = \sum_i w_i x_i.
+$$
+
+The perceptron score $w \cdot x + b$ is positive on one side of the line $w \cdot x + b = 0$ and negative on the other. The vector $w$ points perpendicular to that line, and $b$ slides the line toward or away from the origin.
+
+## separable vs not
+
+- **AND / OR** put the positive corner on one side of a line, so a single perceptron can fit them.
+- **XOR** puts the positive corners on one diagonal and the negative corners on the other. Every straight line leaves at least one point on the wrong side.
+
+Adding a hidden layer gives the network several lines and a non-linear activation lets it combine their half-spaces — that is the step from the perceptron course to the autograd neuron.

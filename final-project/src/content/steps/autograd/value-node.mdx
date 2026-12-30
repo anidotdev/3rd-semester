@@ -1,0 +1,45 @@
+---
+course: 'autograd'
+slug: 'value-node'
+title: 'Scalar Value node'
+summary: 'Store .data, .grad, and _prev in one tiny node.'
+estimatedMinutes: 6
+starterCode: |
+  class Value:
+      """A scalar node in the autograd graph."""
+
+      def __init__(self, data):
+          self.data = data
+          # TODO: initialize grad to 0.0 and _prev to an empty set
+          pass
+tests:
+  - name: 'stores the scalar data'
+    code: |
+      v = Value(3.0)
+      expect(v.data, 3.0)
+  - name: 'gradient starts at zero'
+    code: |
+      v = Value(-2.0)
+      expect(v.grad, 0.0)
+  - name: '_prev starts as an empty set'
+    code: |
+      v = Value(1.0)
+      expect_true(hasattr(v, '_prev'), 'Value should store _prev')
+      expect(len(v._prev), 0)
+---
+
+## the idea
+
+Every operation in a neural network is built from scalars. A `Value` wraps one scalar and keeps track of three things:
+
+- `.data` — the number itself.
+- `.grad` — the derivative of the final output with respect to this value, filled in during the backward pass.
+- `._prev` — the set of parent values that produced this node.
+
+We start with the node alone. Operations such as `+` and `*` will create new `Value` objects and record their parents in `_prev`, so the whole computation becomes a directed graph.
+
+A scalar node is enough to build the chain rule. For any composition $L = f(g(x))$, each node will eventually hold a number that participates in
+
+$$
+\frac{dL}{dx} = \frac{dL}{df} \cdot \frac{df}{dg} \cdot \frac{dg}{dx}.
+$$

@@ -1,0 +1,110 @@
+/* ============================================================
+   theme: dark (default) + light
+   Maps stratalui tokens onto the site's paper/ink/signal palette.
+   The app is dark by default; the sidebar's Appearance row (and the
+   account kebab menu) flip `data-theme` on <html>.
+   ============================================================ */
+:root {
+  --paper: #0b0b0c;
+  --ink: #f5f5f4;
+  --ink-rgb: 245 245 244;
+
+  --signal-start: #f5731f;
+  --signal-end: #f9b24e;
+  /* lighter orange: the only orange allowed to carry small text on the dark paper */
+  --signal-ink: #f7a55f;
+  --signal-soft: rgb(245 115 31 / 0.16);
+  --signal-ring: rgb(245 115 31 / 0.24);
+  --signal-line: rgb(245 115 31 / 0.5);
+  --gradient-signal-ink: linear-gradient(135deg, #f9a35c 0%, #f5731f 100%);
+
+  --terminal: #0a0a0a;
+  --terminal-ink: #f7f7f5;
+  --terminal-muted: rgb(255 255 255 / 0.58);
+  --terminal-faint: rgb(255 255 255 / 0.5);
+  --terminal-line: rgb(255 255 255 / 0.12);
+  --terminal-wash: rgb(255 255 255 / 0.06);
+
+  --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.3), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 3px 8px -3px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -10px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 56px -16px rgb(0 0 0 / 0.7);
+  --inset-top: inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  --nav-scrim: rgb(11 11 12 / 0.72);
+
+  --presence: #3ecf6a;
+  /* active nav row: a raised surface in dark, a tinted accent in light */
+  --row-active-bg: rgb(245 245 244 / 0.07);
+  /* text on the orange signal gradient stays dark in both themes */
+  --on-signal: #0a0a0a;
+
+  --code-bg: #121214;
+  --code-text: #e8e8e6;
+  --code-gutter: rgb(245 245 244 / 0.35);
+  --code-active-line: rgb(245 245 244 / 0.05);
+  --code-selection: rgb(245 115 31 / 0.25);
+  --code-matching: rgb(245 115 31 / 0.3);
+  --code-cursor: #f9b24e;
+  --code-comment: #8b8b86;
+  --code-keyword: #f7a55f;
+  --code-string: #7ec699;
+  --code-number: #e0a458;
+  --code-fn: #7fb3ff;
+  --code-builtin: #c39bff;
+  --code-operator: #cfcfcb;
+  --code-tag: #f7a55f;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --paper: #ffffff;
+  --ink: #0a0a0a;
+  --ink-rgb: 10 10 10;
+
+  --signal-start: #f5731f;
+  --signal-end: #f9b24e;
+  --signal-ink: #b54c09;
+  --signal-soft: rgb(245 115 31 / 0.1);
+  --signal-ring: rgb(245 115 31 / 0.16);
+  --signal-line: rgb(245 115 31 / 0.45);
+  --gradient-signal-ink: linear-gradient(135deg, #b54c09 0%, #ef6d16 100%);
+
+  --terminal: #0a0a0a;
+  --terminal-ink: #f7f7f5;
+  --terminal-muted: rgb(255 255 255 / 0.58);
+  --terminal-faint: rgb(255 255 255 / 0.5);
+  --terminal-line: rgb(255 255 255 / 0.12);
+  --terminal-wash: rgb(255 255 255 / 0.06);
+
+  --shadow-xs: 0 1px 1px rgb(10 10 10 / 0.03), 0 1px 2px rgb(10 10 10 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(10 10 10 / 0.04), 0 3px 8px -3px rgb(10 10 10 / 0.08);
+  --shadow-md: 0 1px 2px rgb(10 10 10 / 0.04), 0 10px 24px -10px rgb(10 10 10 / 0.14);
+  --shadow-lg: 0 2px 4px rgb(10 10 10 / 0.04), 0 24px 56px -16px rgb(10 10 10 / 0.18);
+  --inset-top: inset 0 1px 0 rgb(255 255 255 / 0.9);
+
+  --nav-scrim: rgb(255 255 255 / 0.72);
+
+  --presence: #1f9d55;
+  --row-active-bg: rgb(245 115 31 / 0.1);
+  --on-signal: #0a0a0a;
+
+  --code-bg: #fbfbfa;
+  --code-text: #141414;
+  --code-gutter: rgb(10 10 10 / 0.45);
+  --code-active-line: rgb(10 10 10 / 0.035);
+  --code-selection: rgb(245 115 31 / 0.18);
+  --code-matching: rgb(245 115 31 / 0.22);
+  --code-cursor: #b54c09;
+  --code-comment: #656565;
+  --code-keyword: #b54c09;
+  --code-string: #1c6b3a;
+  --code-number: #8a4b00;
+  --code-fn: #1f5fa8;
+  --code-builtin: #6a3fa0;
+  --code-operator: #333333;
+  --code-tag: #b54c09;
+
+  color-scheme: light;
+}

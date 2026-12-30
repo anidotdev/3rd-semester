@@ -1,0 +1,1136 @@
+---
+import DesignLayout from '../layouts/DesignLayout.astro';
+import Spec from '@/components/stratalui/ui/spec';
+
+import Icon from '@/components/stratalui/ui/icon';
+import Button from '@/components/stratalui/ui/button';
+import ButtonGroup from '@/components/stratalui/ui/button-group';
+import ControlledButtonGroup from '@/components/design/ControlledButtonGroup';
+import ControlledTabs from '@/components/design/ControlledTabs';
+import Chip from '@/components/stratalui/ui/chip';
+import StatusBadge from '@/components/stratalui/ui/status-badge';
+import CountBadge from '@/components/stratalui/ui/count-badge';
+import Kbd from '@/components/stratalui/ui/kbd';
+import Input from '@/components/stratalui/ui/input';
+import Textarea from '@/components/stratalui/ui/textarea';
+import Select from '@/components/stratalui/ui/select';
+import Checkbox from '@/components/stratalui/ui/checkbox';
+import Switch from '@/components/stratalui/ui/switch';
+import FormField from '@/components/stratalui/ui/form-field';
+import RequestComposer from '@/components/stratalui/ui/composer';
+import Popover from '@/components/stratalui/ui/popover';
+import MenuItem from '@/components/stratalui/ui/menu-item';
+import DropdownChip from '@/components/stratalui/ui/dropdown-chip';
+import Tooltip from '@/components/stratalui/ui/tooltip';
+import Modal from '@/components/stratalui/ui/modal';
+import BaselineCommandPalette from '../components/ui/BaselineCommandPalette';
+import Toast from '@/components/stratalui/ui/toast';
+import Tabs from '@/components/stratalui/ui/tabs';
+import Segmented from '@/components/stratalui/ui/segmented';
+import Accordion from '@/components/stratalui/ui/accordion';
+import Avatar from '@/components/stratalui/ui/avatar';
+import Divider from '@/components/stratalui/ui/divider';
+import Skeleton from '@/components/stratalui/ui/skeleton';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+
+import ContentCard from '@/components/stratalui/cards/content-card';
+import StatCard from '@/components/stratalui/cards/stat-card';
+import HighlightCard from '@/components/stratalui/cards/highlight-card';
+import FeatureCard from '@/components/stratalui/cards/feature-card';
+import CardStack from '@/components/stratalui/cards/card-stack';
+import PagerDots from '@/components/stratalui/cards/pager-dots';
+
+import GlitchText from '@/components/stratalui/ascii/glitch-text';
+import AsciiBox from '@/components/stratalui/ascii/ascii-box';
+import AsciiDivider from '@/components/stratalui/ascii/ascii-divider';
+import AsciiCorners from '@/components/stratalui/ascii/ascii-corners';
+import AsciiSpinner from '@/components/stratalui/ascii/ascii-spinner';
+import AsciiProgress from '@/components/stratalui/ascii/ascii-progress';
+import AsciiSparkline from '@/components/stratalui/ascii/ascii-sparkline';
+import AsciiBarChart from '@/components/stratalui/ascii/ascii-bar-chart';
+import AsciiDiagram from '@/components/stratalui/ascii/ascii-diagram';
+import AsciiTable from '@/components/stratalui/ascii/ascii-table';
+import AsciiRain from '@/components/stratalui/ascii/ascii-rain';
+import AsciiField from '@/components/stratalui/ascii/ascii-field';
+import AsciiAvatarArt from '@/components/stratalui/ascii/ascii-avatar-art';
+
+import TerminalWindow from '@/components/stratalui/terminal/terminal-window';
+import CommandList from '@/components/stratalui/terminal/command-list';
+
+import Navbar from '../components/nav/Navbar.astro';
+import SheetMenu from '../components/nav/SheetMenu.astro';
+
+import { asciiField } from '../lib/ascii';
+import { navLinks } from '../lib/nav-links';
+
+const nav = [
+  { n: '00', id: 'tokens', label: 'tokens' },
+  { n: '01', id: 'buttons', label: 'buttons' },
+  { n: '02', id: 'chips', label: 'chips' },
+  { n: '03', id: 'forms', label: 'forms' },
+  { n: '04', id: 'composer', label: 'composer' },
+  { n: '05', id: 'overlays', label: 'overlays' },
+  { n: '06', id: 'navigation', label: 'navigation' },
+  { n: '07', id: 'cards', label: 'cards' },
+  { n: '08', id: 'ascii', label: 'ascii' },
+  { n: '09', id: 'terminal', label: 'terminal' },
+  { n: '10', id: 'navbar', label: 'navbar' },
+  { n: '11', id: 'rules', label: 'rules' },
+];
+
+const states = ['default', 'hover', 'pressed', 'focus', 'disabled', 'loading'];
+const stateClass = (state: string) =>
+  state === 'hover' ? 'is-hover' : state === 'pressed' ? 'is-pressed' : state === 'focus' ? 'is-focus' : '';
+
+const glyphAttention = ['  .-.  ', ' / o \\ ', ' \\ | / ', '  `-`  '].join('\n');
+const glyphDescent = ['  \\    ', '   \\   ', '    \\  ', '  ...* '].join('\n');
+
+const accordionItems = [
+  {
+    question: 'why is orange so rare?',
+    answer:
+      'Orange marks the action, the focus ring, or the one word in a heading that carries the point. If it shows up everywhere, it stops marking anything.',
+  },
+  {
+    question: 'why a black window on a white page?',
+    answer:
+      'The terminal is a place, not a theme. A single black surface gives the page contrast without turning the whole site dark. It also lets the ASCII sit at full strength.',
+  },
+  {
+    question: 'how does the ASCII stay readable?',
+    answer:
+      'It is always monospace, always aria-hidden, and always decorative. The meaning lives in the real text beside it. Narrow screens get a shorter field, never a shrunken one.',
+  },
+];
+
+const tableRows = [
+  ['attention', '7.2m', '0.84', 'shipped'],
+  ['gpt block', '12.4m', '0.79', 'shipped'],
+  ['mamba block', '9.1m', '0.81', 'planned'],
+  ['rwkv block', '8.7m', '0.83', 'open'],
+];
+
+const commandItems = [
+  { command: 'edit profile', description: 'name, bio, username' },
+  { command: 'my requests', description: '3 open, 1 shipped' },
+  { command: 'sign out', description: 'end this session' },
+];
+
+const terminalArt = asciiField({ shape: 'descent', cols: 38, rows: 14, seed: 21 });
+const lossSeries = [1.42, 1.33, 1.27, 1.21, 1.16, 1.09, 1.04, 1.0, 0.96, 0.93, 0.9, 0.88, 0.86, 0.84];
+---
+
+<DesignLayout
+  title="tensorwren design system"
+  description="Tokens, primitives, cards, ASCII, terminal, the site bar, the home hero, every index, collab and every detail page for tensorwren. Site complete."
+>
+  <div class="design-shell">
+    <aside class="design-side">
+      <nav class="ds-nav" aria-label="design system sections">
+        {nav.map((item) => (
+          <a href={`#${item.id}`}>
+            <span class="n">{item.n}</span>
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <main class="design-main" id="main">
+      <header class="masthead">
+        <div class="ascii-hero-field" aria-hidden="true">
+          <AsciiField shape="descent" cols={54} rows={18} seed={4} />
+        </div>
+
+        <div class="masthead-top">
+          <span class="masthead-word">tensorwren</span>
+          <span class="status-badge">
+            <span class="status-dot" aria-hidden="true" />
+            site complete
+          </span>
+        </div>
+
+        <div class="masthead-meta">
+          <span>v0.1</span>
+          <span aria-hidden="true">/</span>
+          <span>light only</span>
+          <span aria-hidden="true">/</span>
+          <span>28 nov 2026</span>
+        </div>
+
+        <h1 class="display masthead-title" style="margin-top:20px;max-width:20ch">
+          the <GlitchText text="parts" client:load />,<br />
+          before the <span class="signal-text">pages</span>.
+        </h1>
+
+        <p class="lead masthead-lead">
+          Every token and component the rest of tensorwren will be built from. Each state is live and
+          keyboard reachable. The pages come after you approve this set.
+        </p>
+
+        <div class="masthead-notes">
+          <span class="chip chip-sm">wcag aa</span>
+          <span class="chip chip-sm">reduced motion</span>
+          <span class="chip chip-sm">no ui kit</span>
+          <span class="chip chip-sm">8px grid</span>
+        </div>
+      </header>
+
+      <section class="ds-section" id="tokens">
+        <div class="ds-head">
+          <h2><span class="n">00</span> tokens</h2>
+          <p>One paper, one ink, one signal. Everything else is ink at a lower opacity.</p>
+        </div>
+
+        <Spec
+          label="color"
+          note="No grey hex values and no second hue. Borders are ink at 8%, muted text at 58%. Orange text uses the deeper signal ink so it still passes AA."
+        >
+          <div class="swatch-grid">
+            <div class="swatch">
+              <div class="swatch-chip" style="background:var(--paper)"></div>
+              <div class="swatch-meta"><b>paper</b>#ffffff</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background:var(--ink)"></div>
+              <div class="swatch-meta"><b>ink</b>#0a0a0a</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background:rgb(10 10 10 / 0.08)"></div>
+              <div class="swatch-meta"><b>hairline</b>ink / 8%</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background:rgb(10 10 10 / 0.55)"></div>
+              <div class="swatch-meta"><b>muted</b>ink / 58%</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background:var(--gradient-signal)"></div>
+              <div class="swatch-meta"><b>signal</b>#f5731f to #f9b24e</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background:var(--signal-ink)"></div>
+              <div class="swatch-meta"><b>signal ink</b>#b54c09 / text only</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-chip" style="background:var(--terminal)"></div>
+              <div class="swatch-meta"><b>terminal</b>#0a0a0a</div>
+            </div>
+          </div>
+        </Spec>
+
+        <Spec
+          label="type"
+          note="Departure Mono for the wordmark and display lines. Geist Sans for reading. Geist Mono for labels and code."
+        >
+          <div class="type-row">
+            <div class="type-meta">display / 76<br />departure mono</div>
+            <p class="pixel" style="font-size:clamp(40px,6vw,64px);line-height:1">learn by building</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">h1 / 46<br />geist sans 500</div>
+            <p class="h1">a derivation you can follow</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">h2 / 36<br />geist sans 500</div>
+            <p class="h2">from equation to code</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">body / 16<br />geist sans 400</div>
+            <p class="prose">
+              The lesson starts with the shape of the problem, then writes the smallest version that
+              works. No hidden framework, no unexplained line.
+            </p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta">label / 11<br />geist mono 400</div>
+            <p class="eyebrow">model / attention / 18 min</p>
+          </div>
+        </Spec>
+
+        <Spec label="spacing" note="8px base, 4px half-step. Sections breathe at 112 to 144px on desktop.">
+          <div class="space-row">
+            {[4, 8, 12, 16, 24, 32, 48, 64, 96, 144].map((size) => (
+              <div class="space-bar">
+                <span style={`--h:${Math.min(size, 64)}px`} />
+                <span>{size}</span>
+              </div>
+            ))}
+          </div>
+        </Spec>
+
+        <Spec label="radius" note="Controls 12 to 14, cards 16 to 20, chips are pills.">
+          <div class="radius-row">
+            {[
+              ['6', 'var(--r-xs)'],
+              ['9', 'var(--r-sm)'],
+              ['12', 'var(--r-md)'],
+              ['14', 'var(--r-lg)'],
+              ['18', 'var(--r-card)'],
+              ['20', 'var(--r-xl)'],
+              ['pill', 'var(--r-pill)'],
+            ].map(([label, value]) => (
+              <div class="radius-chip" style={`border-radius:${value}`}>{label}</div>
+            ))}
+          </div>
+        </Spec>
+
+        <Spec
+          label="shadow"
+          note="A hairline border plus two soft layers. Hover adds one step, never a hard drop shadow."
+        >
+          <div class="shadow-row">
+            {[
+              ['xs', 'var(--shadow-xs)'],
+              ['sm', 'var(--shadow-sm)'],
+              ['md', 'var(--shadow-md)'],
+              ['lg', 'var(--shadow-lg)'],
+            ].map(([label, value]) => (
+              <div class="shadow-chip" style={`box-shadow:${value}`}>{label}</div>
+            ))}
+          </div>
+        </Spec>
+
+        <Spec
+          label="motion"
+          note="UI transitions stay under 300ms. The glitch is the one expressive exception, and it never runs under reduced motion."
+        >
+          <div class="motion-row">
+            <div class="motion-card"><b>ease-out</b>cubic-bezier(0.23, 1, 0.32, 1)<br />enter, hover, open</div>
+            <div class="motion-card"><b>150ms</b>buttons, chips, inputs<br />press to 0.96</div>
+            <div class="motion-card"><b>600ms</b>glitch resolve<br />once on load, again on hover</div>
+            <div class="motion-card"><b>reduced</b>no scramble, no rain, no lift<br />static frame stays</div>
+          </div>
+        </Spec>
+
+        <Spec label="layout" note="One column rhythm. Container 1120px, prose 68ch, gutter 20 to 40px.">
+          <div class="demo-outline" style="padding:12px">
+            <Container className="demo-container">container / max 1120 / gutter clamp(20px, 5vw, 40px)</Container>
+          </div>
+          <div style="margin-top:12px;padding-block:14px" class="demo-outline">
+            <Section tight>
+              <Container className="demo-container">section / vertical padding clamp(80px, 10vw, 144px)</Container>
+            </Section>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="buttons">
+        <div class="ds-head">
+          <h2><span class="n">01</span> buttons</h2>
+          <p>One primary action per view. Everything else is secondary, ghost, or a square icon.</p>
+        </div>
+
+        <Spec label="variants" note="Primary is the only gradient. Inverted is a solid black surface. Ghost carries no border until hover.">
+          <div class="demo-row">
+            <Button variant="primary" iconAfter="arrow-right">explore models</Button>
+            <Button variant="secondary" icon="plus">new lesson</Button>
+            <Button variant="inverted">join the community</Button>
+            <Button variant="ghost" iconAfter="arrow-up-right">read the paper</Button>
+            <Button variant="secondary" iconOnly icon="search" ariaLabel="search" />
+            <Button variant="secondary" icon="message" count={3}>inbox</Button>
+            <Button variant="primary" loading client:visible>saving</Button>
+            <Button variant="secondary" disabled>disabled</Button>
+          </div>
+        </Spec>
+
+        <Spec label="sizes" note="32, 40, 48. The 40px default is the comfortable pointer target; icon buttons stay square.">
+          <div class="demo-row">
+            <Button size="sm" variant="secondary">small</Button>
+            <Button variant="secondary">default</Button>
+            <Button size="lg" variant="secondary">large</Button>
+            <Button size="sm" variant="primary" iconOnly icon="plus" ariaLabel="add" />
+            <Button variant="primary" iconOnly icon="plus" ariaLabel="add" />
+            <Button size="lg" variant="primary" iconOnly icon="plus" ariaLabel="add" />
+          </div>
+        </Spec>
+
+        <Spec label="states" note="Forced states, not screenshots. Hover, press, focus, disabled, and loading are all rendered by the same component." wide>
+          <div class="state-grid">
+            {states.map((state) => (
+              <div class="state-cell">
+                <span class="state-label">{state}</span>
+                {state === 'loading' ? (
+                  <Button variant="primary" className={stateClass(state)} loading client:visible>
+                    save model
+                  </Button>
+                ) : (
+                  <Button variant="primary" className={stateClass(state)} disabled={state === 'disabled'}>
+                    save model
+                  </Button>
+                )}
+              </div>
+            ))}
+            {states.map((state) => (
+              <div class="state-cell">
+                <span class="state-label">secondary / {state}</span>
+                {state === 'loading' ? (
+                  <Button variant="secondary" className={stateClass(state)} loading client:visible>
+                    save draft
+                  </Button>
+                ) : (
+                  <Button variant="secondary" className={stateClass(state)} disabled={state === 'disabled'}>
+                    save draft
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+        </Spec>
+
+        <Spec label="groups" note="Shared borders with hairline dividers. Segmented items are equal width and single select; the split group keeps a secondary action next to the main one.">
+          <div class="demo-row">
+            <ButtonGroup
+              variant="segmented"
+              label="range"
+              defaultValue="week"
+              client:load
+              items={[
+                { value: 'day', label: 'day' },
+                { value: 'week', label: 'week' },
+                { value: 'month', label: 'month' },
+              ]}
+            />
+
+            <ButtonGroup
+              variant="segmented"
+              label="result view"
+              defaultValue="grid"
+              client:load
+              items={[
+                { value: 'grid', label: 'grid' },
+                { value: 'list', label: 'list' },
+                { value: 'table', label: 'table' },
+              ]}
+            />
+
+            <ButtonGroup
+              variant="segmented"
+              label="two items"
+              defaultValue="on"
+              client:load
+              items={[
+                { value: 'on', label: 'on' },
+                { value: 'off', label: 'off' },
+              ]}
+            />
+
+            <ButtonGroup
+              variant="segmented"
+              label="six items"
+              defaultValue="one"
+              client:load
+              items={[
+                { value: 'one', label: 'one' },
+                { value: 'two', label: 'two' },
+                { value: 'three', label: 'three' },
+                { value: 'four', label: 'four' },
+                { value: 'five', label: 'five' },
+                { value: 'six', label: 'six' },
+              ]}
+            />
+
+            <ButtonGroup
+              variant="segmented"
+              label="long labels and a disabled item"
+              defaultValue="short"
+              client:load
+              items={[
+                { value: 'short', label: 'short' },
+                { value: 'long', label: 'a very long label' },
+                { value: 'off', label: 'disabled', disabled: true },
+              ]}
+            />
+
+            <ButtonGroup variant="split">
+              <Button variant="primary">save</Button>
+              <Button variant="primary" iconOnly icon="chevron-down" ariaLabel="more save options" />
+            </ButtonGroup>
+
+            <ButtonGroup variant="pair" label="pagination">
+              <Button variant="secondary" iconOnly icon="arrow-left" ariaLabel="previous page" />
+              <Button variant="secondary" iconOnly icon="arrow-right" ariaLabel="next page" />
+            </ButtonGroup>
+          </div>
+
+          <Spec label="groups / controlled" note="Controlled group: the parent owns the value, the group only reports changes.">
+            <ControlledButtonGroup client:load />
+          </Spec>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="chips">
+        <div class="ds-head">
+          <h2><span class="n">02</span> chips + badges</h2>
+          <p>Small labels for state, filters, counts and keys. Lowercase mono, pill shape.</p>
+        </div>
+
+        <Spec label="chip" note="Default, active, link and disabled. Active is the only chip that spends orange.">
+          <div class="demo-row">
+            <Chip>derivation</Chip>
+            <Chip active dot>code</Chip>
+            <Chip href="#chips" interactive>model</Chip>
+            <Chip className="is-disabled">archived</Chip>
+            <Chip size="sm">sm</Chip>
+            <Chip size="lg">large</Chip>
+          </div>
+        </Spec>
+
+        <Spec label="status" note="A dot and a label. The dot is a status signal, not decoration.">
+          <div class="demo-row">
+            <StatusBadge>waitlist open</StatusBadge>
+            <StatusBadge>3 lessons this week</StatusBadge>
+            <StatusBadge>building in public</StatusBadge>
+          </div>
+        </Spec>
+
+        <Spec label="count + kbd" note="Counts use tabular numbers. Keys are 20px high with a bottom inset shadow.">
+          <div class="demo-row">
+            <span class="row">upvotes <CountBadge value={42} /></span>
+            <span class="row">new <CountBadge value={7} signal /></span>
+            <span class="row"><Kbd>cmd</Kbd><Kbd>k</Kbd></span>
+            <span class="row"><Kbd>esc</Kbd></span>
+            <span class="row"><Kbd>↑</Kbd><Kbd>↓</Kbd><Kbd>↵</Kbd></span>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="forms">
+        <div class="ds-head">
+          <h2><span class="n">03</span> forms</h2>
+          <p>Labels stay visible. Focus is orange. Errors carry text and a mark, so colour is never the only signal.</p>
+        </div>
+
+        <Spec label="input states" note="Default, focus, error, disabled. Inputs sit slightly darker than the page and turn white on focus." wide>
+          <div class="state-grid">
+            <div class="state-cell">
+              <span class="state-label">default</span>
+              <Input placeholder="find a model..." aria-label="default input" />
+            </div>
+            <div class="state-cell">
+              <span class="state-label">focus</span>
+              <Input className="is-focus" value="attention is all you need" aria-label="focused input" />
+            </div>
+            <div class="state-cell">
+              <span class="state-label">error</span>
+              <Input invalid value="not-an-email" aria-label="invalid input" aria-describedby="demo-email-error-state" />
+              <p class="form-error" id="demo-email-error-state" style="margin-top:8px">enter an address like you@domain.com</p>
+            </div>
+            <div class="state-cell">
+              <span class="state-label">disabled</span>
+              <Input disabled placeholder="disabled" aria-label="disabled input" />
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="textarea + select" note="A textarea for the long version of a request. A native select with a hand-built chevron.">
+          <div class="demo-grid">
+            <FormField label="what should we build next?" forId="demo-message" hint="One or two sentences is enough.">
+              <Textarea id="demo-message" placeholder="the derivation I keep re-deriving by hand..." />
+            </FormField>
+            <FormField label="level" forId="demo-level">
+              <Select
+                id="demo-level"
+                options={[
+                  { value: 'intro', label: 'intro' },
+                  { value: 'intermediate', label: 'intermediate' },
+                  { value: 'advanced', label: 'advanced' },
+                ]}
+                value="intermediate"
+              />
+            </FormField>
+          </div>
+        </Spec>
+
+        <Spec label="checkbox + switch" note="Native inputs under the paint. Both keep a visible focus ring and a 44px hit area.">
+          <div class="demo-grid">
+            <div class="demo-surface demo-surface-wash">
+              <div class="stack">
+                <Checkbox label="email me when a model ships" checked />
+                <Checkbox label="send the weekly digest" />
+                <Checkbox label="this one is disabled" disabled />
+              </div>
+            </div>
+            <div class="demo-surface demo-surface-wash">
+              <div class="stack">
+                <Switch label="public profile" checked />
+                <Switch label="show my requests" />
+                <Switch label="notifications off" disabled />
+              </div>
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="form field" note="Label, hint, control, error. The error replaces the hint and points at the field.">
+          <div style="max-width:420px">
+            <FormField
+              label="email"
+              forId="demo-email"
+              hint="One digest a week. Nothing else."
+              error="This address is missing an @."
+            >
+              <Input
+                id="demo-email"
+                invalid
+                value="animesh.tensorwren.dev"
+                aria-describedby="demo-email-error"
+              />
+            </FormField>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="composer">
+        <div class="ds-head">
+          <h2><span class="n">04</span> composer</h2>
+          <p>The rounded input with a toolbar. It will carry topic requests and the search modal, not a chat.</p>
+        </div>
+
+        <Spec label="live composer" note="Type a topic and press enter for a demo toast. The type and scope chips keep their state." wide>
+          <RequestComposer id="topic-request" client:visible />
+          <div style="margin-top:12px" class="note">
+            <span class="note-mark">&gt;</span>
+            <p>
+              The plus button opens context, the two chips are real popovers, and the send button
+              stays inside the field. Every control is at least 32px tall and reachable by keyboard.
+            </p>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="overlays">
+        <div class="ds-head">
+          <h2><span class="n">05</span> overlays</h2>
+          <p>Menus, tooltips, dialogs and toasts. Escape closes them. Focus goes back where it started.</p>
+        </div>
+
+        <Spec label="popover menu" note="Icon rows, a shortcut on the right, a hairline separator. Arrow keys move through items.">
+          <div class="demo-row">
+            <Popover align="start" label="model actions" client:visible>
+              <Button slot="trigger" variant="secondary" iconAfter="chevron-down" >
+                open menu
+              </Button>
+              <div class="menu" role="group">
+                <div class="menu-label">model</div>
+                <MenuItem icon="book" label="read derivation" kbd="d" />
+                <MenuItem icon="code" label="copy code" hint="python" />
+                <MenuItem icon="paper" label="source paper" href="#overlays" />
+                <div class="menu-sep"></div>
+                <MenuItem icon="link" label="share" kbd="s" />
+              </div>
+            </Popover>
+
+            <Popover align="start" label="difficulty filter" client:visible>
+              <DropdownChip slot="trigger" label="difficulty" icon="filter" />
+              <div class="menu" role="group">
+                <div class="menu-label">show</div>
+                <MenuItem icon="check" label="all levels" />
+                <MenuItem icon="layers" label="intro" />
+                <MenuItem icon="layers" label="intermediate" />
+                <MenuItem icon="layers" label="advanced" />
+              </div>
+            </Popover>
+          </div>
+        </Spec>
+
+        <Spec label="tooltip" note="Hover or keyboard focus. A short label only, never a paragraph.">
+          <div class="demo-row">
+            <Tooltip label="copy link" id="tip-demo">
+              <Button
+                variant="secondary"
+                iconOnly
+                icon="link"
+                ariaLabel="copy link"
+                aria-describedby="tip-demo"
+              />
+            </Tooltip>
+            <Tooltip label="open in a new tab" id="tip-demo-2">
+              <Button
+                variant="secondary"
+                iconOnly
+                icon="external"
+                ariaLabel="open in a new tab"
+                aria-describedby="tip-demo-2"
+              />
+            </Tooltip>
+          </div>
+        </Spec>
+
+        <Spec label="dialog" note="Native dialog, focus trapped, backdrop click and Escape both close. One action stays primary.">
+          <div class="demo-row">
+            <Button id="demo-modal-open" variant="secondary">open modal</Button>
+            <Button id="demo-palette-open" variant="secondary" icon="search">open palette</Button>
+          </div>
+        </Spec>
+
+        <Spec label="toast" note="Bottom right, three at most, polite live region. The static sample below shows the resting state.">
+          <div style="max-width:420px">
+            <Toast title="request captured" note="demo only: requests are not stored yet." client:visible />
+          </div>
+          <div class="demo-row" style="margin-top:12px">
+            <Button id="demo-toast-trigger" variant="secondary">
+              show toast
+            </Button>
+          </div>
+        </Spec>
+
+        <Modal client:load id="demo-modal" title="delete this draft?" note="this cannot be undone">
+          <p class="prose">
+            The draft has not been published. Deleting it removes the local copy and the saved
+            version in the database.
+          </p>
+          <Fragment slot="footer">
+            <Button variant="secondary">cancel</Button>
+            <Button variant="primary">delete draft</Button>
+          </Fragment>
+        </Modal>
+
+        <BaselineCommandPalette client:load id="demo-palette" />
+      </section>
+
+      <section class="ds-section" id="navigation">
+        <div class="ds-head">
+          <h2><span class="n">06</span> navigation + disclosure</h2>
+          <p>Tabs for views, a segmented toggle for modes, accordion rows for questions.</p>
+        </div>
+
+        <Spec label="tabs" note="Underline tabs for a change of view. Arrow keys move between tabs, and the panel follows. Disabled tabs are skipped by arrow keys.">
+          <Tabs
+            tabs={[
+              { id: 'derivation', label: 'derivation' },
+              { id: 'code', label: 'code' },
+              { id: 'export', label: 'export', disabled: true },
+              { id: 'advanced rendering options', label: 'advanced rendering options' },
+            ]}
+            active="derivation"
+            label="model view"
+            client:load
+          >
+            <div data-tab-panel="derivation" role="tabpanel" tabindex="0">
+              <p class="mono-label">derivation</p>
+              <p class="prose" style="margin-top:8px">
+                The score between a query and a key is a dot product. Divide by the square root of
+                the dimension so the softmax does not saturate, and take the weighted sum of the
+                values.
+              </p>
+            </div>
+            <div data-tab-panel="code" role="tabpanel" tabindex="0" hidden>
+              <p class="mono-label">code</p>
+              <pre class="code-demo" style="margin-top:8px">scores = q @ k.T / math.sqrt(d)
+weights = softmax(scores, axis=-1)
+out = weights @ v</pre>
+            </div>
+            <div data-tab-panel="export" role="tabpanel" hidden>
+              <p class="mono-label">export</p>
+              <p class="prose">Exports are collected here.</p>
+            </div>
+            <div data-tab-panel="advanced rendering options" role="tabpanel" hidden>
+              <p class="mono-label">advanced rendering options</p>
+              <p class="prose">Long tab labels stay on one line; the list does not resize when the tab changes.</p>
+            </div>
+          </Tabs>
+        </Spec>
+
+        <Spec label="tabs / controlled" note="Controlled tabs: the parent owns the value; the group only reports changes.">
+          <ControlledTabs client:load />
+        </Spec>
+
+        <Spec label="segmented" note="The .human / .agent pattern, reused for derivation / code when the two modes are peers.">
+          <div class="demo-row">
+            <Segmented
+              name="audience"
+              label="audience"
+              options={[
+                { value: 'human', label: '.human' },
+                { value: 'agent', label: '.agent' },
+              ]}
+              defaultValue="human"
+            />
+            <Segmented
+              name="view"
+              label="view"
+              options={[
+                { value: 'derivation', label: 'derivation' },
+                { value: 'code', label: 'code' },
+              ]}
+              defaultValue="code"
+            />
+          </div>
+        </Spec>
+
+        <Spec label="accordion" note="Hairline rows, plus to minus. Native details, so it works before any script runs.">
+          <Accordion items={accordionItems} name="design-faq" open={0} />
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="cards">
+        <div class="ds-head">
+          <h2><span class="n">07</span> cards + surfaces</h2>
+          <p>Content, stats, a signal card, a black feature card, and a stack. One radius family, one shadow family.</p>
+        </div>
+
+        <Spec label="content card" note="A tiny ASCII glyph, a difficulty chip, two tags, and a 2px lift on hover.">
+          <div class="demo-grid">
+            <ContentCard
+              href="#cards"
+              glyph={glyphAttention}
+              eyebrow="model / 01"
+              title="attention, from scratch"
+              excerpt="Query, key, value, and the one line that keeps the scores from saturating."
+              tags={['derivation', 'code']}
+              badge="intermediate"
+              meta="18 min read"
+            />
+            <ContentCard
+              href="#cards"
+              glyph={glyphDescent}
+              eyebrow="model / 02"
+              title="gradient descent"
+              excerpt="A loss surface, a step size, and the loop that finds the bottom."
+              tags={['derivation', 'code']}
+              badge="intro"
+              meta="12 min read"
+            />
+          </div>
+        </Spec>
+
+        <Spec label="stat card" note="A large number with a lighter decimal, a delta, and a density sparkline.">
+          <div class="demo-grid">
+            <StatCard
+              label="median lesson time"
+              value="11"
+              decimal="4"
+              delta="+2.1%"
+              series={lossSeries}
+              note="minutes, last 30 days"
+            />
+            <StatCard
+              label="models shipped"
+              value="24"
+              decimal="0"
+              delta="+3"
+              series={[2, 3, 3, 4, 5, 5, 6, 7, 8, 9, 9, 11]}
+              note="derivation and code, both included"
+            />
+          </div>
+        </Spec>
+
+        <Spec label="highlight + feature" note="The gradient card is the one place orange fills a surface. The black card is the terminal entering a grid.">
+          <div class="demo-grid">
+            <HighlightCard label="accent budget" value="10%">
+              Orange goes to primary actions, focus, and one word per heading. Nothing else.
+            </HighlightCard>
+            <FeatureCard
+              eyebrow="terminal / surface"
+              title="black is a surface, not a theme"
+              body="A single black window gives the page contrast without turning the whole site dark."
+            >
+              <AsciiDiagram preset="mlp" label="three layer network diagram" />
+            </FeatureCard>
+          </div>
+        </Spec>
+
+        <Spec label="stack + pager" note="Layered cards sit behind the top one with a 6px offset. Dots show position, not progress.">
+          <div style="max-width:420px">
+            <CardStack>
+              <ContentCard
+                glyph={glyphDescent}
+                eyebrow="lesson / 04"
+                title="backprop by hand"
+                excerpt="One scalar, one chain rule, one working loop."
+                tags={['derivation']}
+                badge="intro"
+              />
+            </CardStack>
+            <div style="margin-top:20px">
+              <PagerDots count={4} active={1} label="featured lesson" />
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="avatar + divider + skeleton" note="Avatar sizes 24 to 56. Dividers are hairlines. Skeletons pulse, and rest under reduced motion.">
+          <div class="demo-row">
+            <Avatar initials="AS" size={24} />
+            <Avatar initials="AS" size={32} />
+            <Avatar initials="AS" size={40} signal />
+            <Avatar initials="AS" size={56} />
+          </div>
+          <div class="stack" style="margin-top:20px">
+            <Divider />
+            <Divider variant="dashed" />
+            <Divider variant="labeled" label="or" />
+            <div class="demo-row">
+              <Skeleton variant="text" width="180px" />
+              <Skeleton variant="circle" />
+              <Skeleton variant="card" width="160px" height="64px" />
+            </div>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="ascii">
+        <div class="ds-head">
+          <h2><span class="n">08</span> ascii</h2>
+          <p>Density carries the tone. Never colour. Always monospace, always decorative, always hidden from assistive tech.</p>
+        </div>
+
+        <Spec label="glitch text" note="Scrambles through glyphs and resolves left to right in 600ms. Hover replays it. Reduced motion shows plain text.">
+          <div class="demo-surface demo-surface-wash">
+            <p class="pixel" style="font-size:clamp(36px,6vw,64px);line-height:1">
+              <GlitchText text="tensorwren" client:visible />
+            </p>
+            <p class="mono-label" style="margin-top:12px">hover to replay</p>
+          </div>
+        </Spec>
+
+        <Spec label="box + corners" note="A framed note block and corner marks. Both stay quiet enough to sit behind real text.">
+          <AsciiBox title="note 001">
+            the model page keeps the derivation and the code in one column. the reader never loses the thread.
+          </AsciiBox>
+          <div style="margin-top:24px;padding:8px">
+            <AsciiCorners>
+              <div class="demo-surface demo-surface-wash demo-container">corner marks / + at each edge</div>
+            </AsciiCorners>
+          </div>
+        </Spec>
+
+        <Spec label="dividers" note="Line, double, density, and a labelled rule. Each one clips to the container instead of wrapping.">
+          <div class="stack">
+            <AsciiDivider />
+            <AsciiDivider variant="double" />
+            <AsciiDivider variant="dot" />
+            <AsciiDivider variant="density" />
+            <AsciiDivider variant="labeled" label="models" />
+          </div>
+        </Spec>
+
+        <Spec label="spinner + progress" note="Frames cycle in script; reduced motion leaves the first frame. Progress is a real progressbar with a text value.">
+          <div class="demo-row" style="gap:24px">
+            <AsciiSpinner label="loading" client:visible />
+            <AsciiSpinner label="loading large" size="lg" signal client:visible />
+            <span class="mono-label">training / epoch 3</span>
+          </div>
+          <div style="margin-top:20px;max-width:420px">
+            <AsciiProgress
+              value={42}
+              width={28}
+              label="training progress"
+              metaLeft="epoch 3 / 10"
+              metaRight="loss 0.84"
+            />
+          </div>
+        </Spec>
+
+        <Spec label="sparkline + bars" note="A loss curve and a small comparison. Values are normalised at build time; the browser only gets text.">
+          <div class="demo-grid">
+            <div class="demo-surface">
+              <p class="mono-label">validation loss</p>
+              <AsciiSparkline series={lossSeries} width={30} label="validation loss falling from 1.42 to 0.84" />
+            </div>
+            <div class="demo-surface">
+              <p class="mono-label">lessons by level</p>
+              <AsciiBarChart
+                items={[
+                  { label: 'intro', value: 18 },
+                  { label: 'inter', value: 11 },
+                  { label: 'advanced', value: 5 },
+                ]}
+                max={18}
+                width={16}
+                label="lesson count by level"
+              />
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="diagrams" note="Box and arrow, neural layers, and a descent curve. Each scrolls inside its frame on narrow screens.">
+          <div class="stack" style="gap:16px">
+            <div class="demo-surface">
+              <p class="mono-label">mlp</p>
+              <AsciiDiagram preset="mlp" label="three layer network" />
+            </div>
+            <div class="demo-surface">
+              <p class="mono-label">pipeline</p>
+              <AsciiDiagram preset="pipeline" label="text to logits pipeline" />
+            </div>
+            <div class="demo-surface">
+              <p class="mono-label">descent</p>
+              <AsciiDiagram preset="descent" label="loss curve reaching a minimum" />
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="table" note="A real table with mono styling, not a picture of a table. Numbers are right aligned.">
+          <AsciiTable
+            headers={['model', 'params', 'loss', 'status']}
+            rows={tableRows}
+            numeric={[1, 2]}
+            signal={2}
+            caption="model comparison sample"
+          />
+        </Spec>
+
+        <Spec label="rain + field" note="Rain is a strip of falling glyphs. The field is generated from a shape at build time, with a seed, never from a portrait.">
+          <AsciiRain height={88} />
+          <div class="demo-grid" style="margin-top:20px">
+            <div class="demo-surface">
+              <p class="mono-label">descent field</p>
+              <AsciiField
+                shape="descent"
+                cols={44}
+                rows={16}
+                seed={4}
+                label="density field shaped like a gradient descent bowl"
+              />
+            </div>
+            <div class="demo-surface">
+              <p class="mono-label">neuron field</p>
+              <AsciiField
+                shape="neuron"
+                cols={44}
+                rows={16}
+                seed={9}
+                label="density field shaped like four neuron blobs"
+              />
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="avatar art" note="Deterministic from the username. The same seed always draws the same figure, and the density fades toward the bottom.">
+          <div class="demo-row" style="gap:32px">
+            <div>
+              <AsciiAvatarArt seed="animesh" label="generated avatar for animesh" />
+              <p class="mono-label" style="margin-top:10px">animesh</p>
+            </div>
+            <div>
+              <AsciiAvatarArt seed="tensorwren" label="generated avatar for tensorwren" />
+              <p class="mono-label" style="margin-top:10px">tensorwren</p>
+            </div>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="terminal">
+        <div class="ds-head">
+          <h2><span class="n">09</span> terminal</h2>
+          <p>A black window with three dots, a prompt chip, art on the left and commands on the right.</p>
+        </div>
+
+        <Spec label="window" note="The first command is the signal. The rest wait at white 58%. The footer holds session state." wide>
+          <TerminalWindow prompt="animesh@tensorwren ~ whoami" title="profile / preview">
+            <pre slot="art" class="terminal-art">{terminalArt}</pre>
+            <h3 class="terminal-title">animesh</h3>
+            <p class="terminal-sub">
+              writing derivations and from-scratch code for people who want the whole thread.
+            </p>
+            <CommandList items={commandItems} label="profile commands" />
+            <Fragment slot="footer">3 commands / last login 2m ago</Fragment>
+          </TerminalWindow>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="navbar">
+        <div class="ds-head">
+          <h2><span class="n">10</span> navbar</h2>
+          <p>The bar that sits over every page. Sticky, hairline bottom, blurred once you scroll. Built only from the parts above.</p>
+        </div>
+
+        <Spec label="signed out" note="Wordmark with a block cursor, a search prompt that opens the palette, mono links, then the two account actions. Only one orange on the bar." wide>
+          <div class="nav-frame">
+            <Navbar paletteId="demo-palette" sheetId="demo-sheet" active="models" />
+          </div>
+        </Spec>
+
+        <Spec label="signed in" note="Same bar, one avatar in place of the two buttons. The avatar opens the account menu." wide>
+          <div class="nav-frame">
+            <Navbar paletteId="demo-palette" sheetId="demo-sheet-user" signedIn username="animesh" initials="AS" active="lessons" />
+          </div>
+        </Spec>
+
+        <Spec label="scrolled" note="Past 8px the bar turns translucent and blurs what is under it. The hairline stays." wide>
+          <div class="nav-state">
+            <Navbar class="is-scrolled" paletteId="demo-palette" sheetId="demo-sheet-state" />
+            <div class="nav-state-content">
+              <p>the page scrolls under the bar</p>
+              <p>the hairline stays, the blur starts after 8px</p>
+              <p>the links do not move</p>
+            </div>
+          </div>
+        </Spec>
+
+        <Spec label="mobile sheet" note="Below 960px the links move into a sheet with 48px rows. The burger opens it, escape closes it. The sample below is static." wide>
+          <div class="sheet-frame">
+            <SheetMenu id="sheet-preview" links={navLinks} preview />
+          </div>
+          <div class="demo-row" style="margin-top:12px">
+            <Button variant="secondary">open the sheet</Button>
+            <span class="mono-label">same dialog, bottom sheet</span>
+          </div>
+        </Spec>
+      </section>
+
+      <section class="ds-section" id="rules">
+        <div class="ds-head">
+          <h2><span class="n">11</span> rules</h2>
+          <p>Five constraints that keep the system coherent once the pages start.</p>
+        </div>
+
+        <div class="stack" style="gap:12px">
+          <div class="note">
+            <span class="note-mark">01</span>
+            <p><b>One accent.</b> Orange marks an action, a focus ring, a live dot, or one word. If it is on three things in a view, remove two.</p>
+          </div>
+          <div class="note">
+            <span class="note-mark">02</span>
+            <p><b>ASCII is a texture.</b> It sits beside real text, never instead of it. Mark it aria-hidden and keep a shorter variant for mobile.</p>
+          </div>
+          <div class="note">
+            <span class="note-mark">03</span>
+            <p><b>Motion is feedback.</b> 150ms for hover, 0.96 on press, 600ms for the glitch. Under reduced motion, the static state is the full state.</p>
+          </div>
+          <div class="note">
+            <span class="note-mark">04</span>
+            <p><b>States are not optional.</b> A control without hover, focus, disabled, and loading is unfinished, even if it looks right at rest.</p>
+          </div>
+          <div class="note">
+            <span class="note-mark">05</span>
+            <p><b>Add here first.</b> When a page needs a new part, it lands in this library and on this route before it lands in a section.</p>
+          </div>
+        </div>
+
+        <div class="approval">
+          <span class="status-dot" aria-hidden="true" />
+          <p class="approval-text">
+            <b>site complete.</b> Every nav page, index and detail page is live, and the QA pass is
+            done. Build, type-check, 31 routes, narrow layout and accessibility are checked. The one
+            remaining contrast flag is the aria-hidden ASCII texture, kept faint by design.
+          </p>
+        </div>
+      </section>
+
+      <footer class="design-footer">
+        <span>tensorwren / design system v0.1</span>
+        <span>paper, ink, one signal</span>
+        <span><a href="#main" style="text-decoration:underline;text-underline-offset:3px">back to top</a></span>
+      </footer>
+    </main>
+  </div>
+</DesignLayout>
+
+<script>
+  import { toast } from '@/components/stratalui/ui/toast';
+  import { openDialog } from '@/components/stratalui/ui/modal';
+  import { openCommandPalette } from '@/components/stratalui/ui/command-palette';
+
+  document.getElementById('demo-toast-trigger')?.addEventListener('click', () => {
+    toast('profile saved', 'your display name is now animesh.');
+  });
+  document.getElementById('demo-modal-open')?.addEventListener('click', () => openDialog('demo-modal'));
+  document.getElementById('demo-palette-open')?.addEventListener('click', () => openCommandPalette('demo-palette'));
+  document.addEventListener('keydown', (event) => {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+    if ((document.getElementById('demo-palette') as HTMLDialogElement | null)?.open) return;
+    event.preventDefault();
+    openCommandPalette('demo-palette');
+  });
+</script>

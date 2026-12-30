@@ -1,0 +1,83 @@
+---
+course: 'perceptron'
+slug: 'xor-limit'
+title: 'The XOR limit'
+summary: 'See where one straight line fails and why non-linearity matters.'
+estimatedMinutes: 8
+starterCode: |
+  def predict(x, weights, bias):
+      total = sum(w * xi for w, xi in zip(weights, x)) + bias
+      return 1 if total >= 0 else 0
+
+  def update_rule(weights, bias, x, y, pred, lr=0.1):
+      error = y - pred
+      if error == 0:
+          return list(weights), bias
+      new_weights = [w + lr * error * xi for w, xi in zip(weights, x)]
+      return new_weights, bias + lr * error
+
+  def fit(X, y, epochs=10, lr=0.1):
+      weights = [0.0] * len(X[0])
+      bias = 0.0
+      errors = []
+      for _ in range(epochs):
+          mistakes = 0
+          for x, target in zip(X, y):
+              pred = predict(x, weights, bias)
+              if pred != target:
+                  mistakes += 1
+                  weights, bias = update_rule(weights, bias, x, target, pred, lr)
+          errors.append(mistakes)
+      return weights, bias, errors
+
+  def converged(X, y, weights, bias):
+      for x, target in zip(X, y):
+          if predict(x, weights, bias) != target:
+              return False
+      return True
+
+  def xor_dataset():
+      """Return (X, y) for the four XOR points."""
+      # TODO
+      raise NotImplementedError
+
+  def fit_xor(epochs=100, lr=0.1):
+      """Train the single-layer perceptron on XOR from zero weights.
+      Return (weights, bias, errors).
+      """
+      # TODO
+      raise NotImplementedError
+tests:
+  - name: 'xor_dataset returns the four labeled points'
+    code: |
+      X, y = xor_dataset()
+      expect(X, [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
+      expect(y, [0, 1, 1, 0])
+  - name: 'a single perceptron never fits XOR'
+    code: |
+      w, b, errors = fit_xor(epochs=50, lr=0.1)
+      expect(len(errors), 50)
+      expect_true(errors[-1] > 0, 'a single perceptron cannot fit XOR')
+  - name: 'the learned boundary is not converged'
+    code: |
+      X, y = xor_dataset()
+      w, b, errors = fit_xor(epochs=50, lr=0.1)
+      expect(converged(X, y, w, b), False)
+---
+
+## the idea
+
+XOR labels the four corners of the unit square as
+
+$$
+(0,0) \mapsto 0,\quad (0,1) \mapsto 1,\quad (1,0) \mapsto 1,\quad (1,1) \mapsto 0.
+$$
+
+Plot them: the two positive points sit on one diagonal and the two negative points on the other. No single straight line can put both positives on one side and both negatives on the other. A linear classifier — including a one-layer perceptron — can only draw one line, so it can never reach zero errors on XOR. The error count will keep moving around as the boundary chases one corner and loses another.
+
+The fix is to stop requiring the input to be linearly separable in the original space:
+
+1. **Hidden layer.** Compute intermediate features, each its own linear score, and combine them. A two-layer network can represent XOR as a union/intersection of two half-spaces.
+2. **Non-linearity.** If every layer is linear, stacking them collapses back into one linear map $W_2 W_1 x = W' x$. An activation such as `relu` or `tanh` between layers is what makes the composition more expressive than one line.
+
+With two hidden units and a non-linear activation, XOR becomes learnable. That is the conceptual bridge from the perceptron to the autograd neuron built in the first course.

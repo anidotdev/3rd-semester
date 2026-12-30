@@ -1,0 +1,44 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import ContentCard from '@/components/stratalui/cards/content-card';
+import { getDigestIssues } from '../../lib/content';
+
+const issues = await getDigestIssues();
+const count = String(issues.length).padStart(2, '0');
+---
+
+<SiteLayout title="digest / tensorwren" description="Weekly curated AI notes, built statically at build time." active="digest">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">digest / {count}</p>
+        <h1 class="h1">weekly ai notes</h1>
+        <p class="lead">
+          A short curated read about whatever is on the workbench: a derivation, a paper, or a
+          shape that finally made sense. Every issue is static and includes its sources.
+        </p>
+      </header>
+
+      <div class="content-grid">
+        {
+          issues.map((issue) => (
+            <ContentCard
+              href={`/digest/${issue.data.slug}`}
+              glyph={issue.data.glyph}
+              eyebrow={issue.data.eyebrow}
+              title={issue.data.title}
+              excerpt={issue.data.excerpt}
+              tags={issue.data.tags}
+              badge={issue.data.badge}
+              meta={issue.data.meta}
+            />
+          ))
+        }
+      </div>
+
+      <p class="mono-label page-foot">one a week / archived here / next: collab</p>
+    </Container>
+  </Section>
+</SiteLayout>

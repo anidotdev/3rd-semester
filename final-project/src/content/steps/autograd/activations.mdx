@@ -1,0 +1,120 @@
+---
+course: 'autograd'
+slug: 'activations'
+title: 'pow, relu, and tanh'
+summary: 'Add the non-linear operations a neuron needs.'
+estimatedMinutes: 9
+starterCode: |
+  import math
+
+  class Value:
+      def __init__(self, data):
+          self.data = data
+          self.grad = 0.0
+          self._prev = set()
+          self._backward = lambda: None
+
+      def __add__(self, other):
+          out = Value(self.data + other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad
+              other.grad += out.grad
+
+          out._backward = _backward
+          return out
+
+      def __mul__(self, other):
+          out = Value(self.data * other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad * other.data
+              other.grad += out.grad * self.data
+
+          out._backward = _backward
+          return out
+
+      def backward(self):
+          topo = []
+          visited = set()
+
+          def build(v):
+              if v not in visited:
+                  visited.add(v)
+                  for parent in v._prev:
+                      build(parent)
+                  topo.append(v)
+
+          build(self)
+          self.grad = 1.0
+          for node in reversed(topo):
+              node._backward()
+
+      def __pow__(self, other):
+          # TODO: support a numeric exponent and its local derivative
+          raise NotImplementedError
+
+      def relu(self):
+          # TODO: max(0, x) with a zero/one local derivative
+          raise NotImplementedError
+
+      def tanh(self):
+          # TODO: tanh(x), derivative 1 - tanh(x)**2
+          raise NotImplementedError
+tests:
+  - name: 'pow forwards and differentiates x**3'
+    code: |
+      a = Value(2.0)
+      b = a ** 3
+      expect_close(b.data, 8.0)
+      b.backward()
+      expect_close(a.grad, 12.0)
+  - name: 'relu clamps negatives and passes positives'
+    code: |
+      x = Value(-2.0)
+      y = x.relu()
+      expect(y.data, 0.0)
+      y.backward()
+      expect_close(x.grad, 0.0)
+
+      z = Value(3.0)
+      w = z.relu()
+      expect(w.data, 3.0)
+      w.backward()
+      expect_close(z.grad, 1.0)
+  - name: 'tanh matches math.tanh and its derivative'
+    code: |
+      x = Value(0.5)
+      y = x.tanh()
+      expect_close(y.data, math.tanh(0.5))
+      y.backward()
+      expect_close(x.grad, 1 - math.tanh(0.5) ** 2)
+---
+
+## the idea
+
+Linear operations alone can only produce linear functions. A neuron needs a non-linearity, and the forward and backward rules are small:
+
+**Power.** For $y = x^n$,
+
+$$
+\frac{dy}{dx} = n x^{n-1}.
+$$
+
+**ReLU.** For $y = \max(0, x)$,
+
+$$
+\frac{dy}{dx} = \begin{cases} 1 & x > 0 \\ 0 & x \le 0. \end{cases}
+$$
+
+**Tanh.** For $y = \tanh(x)$,
+
+$$
+\frac{dy}{dx} = 1 - \tanh^2(x) = 1 - y^2.
+$$
+
+Each method returns a new `Value`, puts the original node in `_prev`, and stores a closure that adds the local derivative times `out.grad` into the input's gradient.
+
+The local derivative for tanh can reuse the output's data, `1 - out.data ** 2`, which is cheaper than calling `math.tanh` again.

@@ -1,0 +1,180 @@
+/* ============================================================
+   menu sheet: bottom sheet on phones, right drawer from 640px
+   ============================================================ */
+body.has-sheet {
+  overflow: hidden;
+}
+
+.sheet {
+  display: none;
+  flex-direction: column;
+  inset: 0 0 0 0;
+  width: 100%;
+  max-width: 100vw;
+  height: auto;
+  max-height: 88dvh;
+  margin: auto 0 0 0;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-bottom: 0;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.sheet[open] {
+  display: flex;
+  animation: sheet-up var(--dur-4) var(--ease-out);
+}
+
+.sheet::backdrop {
+  background: rgb(var(--ink-rgb) / 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheet-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sheet-handle {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 2px;
+  border-radius: var(--r-pill);
+  background: var(--hairline-strong);
+}
+
+.sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px 12px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sheet-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+
+.sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sheet-links {
+  display: grid;
+  align-content: start;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* scoped to outrank the owning .menu-item rule */
+.sheet .sheet-row {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.sheet .sheet-row-arrow {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.sheet-foot {
+  flex: none;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hairline);
+  background: var(--paper);
+}
+
+.sheet-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.sheet-actions .btn {
+  min-height: 44px;
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    inset: 0 0 0 auto;
+    width: min(420px, 100vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+  }
+
+  .sheet[open] {
+    animation-name: sheet-right;
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation-name: sheet-fade;
+  }
+}

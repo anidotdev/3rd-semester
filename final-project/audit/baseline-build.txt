@@ -1,0 +1,10 @@
+11:48:57   └─ /models/index.html (+5ms) 
+11:48:57 ▶ src/pages/papers/[slug].astro
+11:48:57   ├─ /papers/attention-is-all-you-need/index.html (+7ms) 
+11:48:57   └─ /papers/scaling-laws/index.html (+6ms) 
+11:48:57 ▶ src/pages/papers/index.astro
+11:48:57   └─ /papers/index.html (+5ms) 
+11:48:57 ✓ Completed in 277ms.
+
+11:48:57 [build] 26 page(s) built in 4.00s
+11:48:57 [build] Complete!

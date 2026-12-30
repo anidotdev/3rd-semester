@@ -1,0 +1,63 @@
+---
+course: 'perceptron'
+slug: 'update-rule'
+title: 'The update rule'
+summary: 'Move the weights on misclassified samples.'
+estimatedMinutes: 6
+starterCode: |
+  def predict(x, weights, bias):
+      total = sum(w * xi for w, xi in zip(weights, x)) + bias
+      return 1 if total >= 0 else 0
+
+  def update_rule(weights, bias, x, y, pred, lr=0.1):
+      """Apply one perceptron update.
+      Return (new_weights, new_bias) without mutating the input lists.
+      """
+      # TODO: compute error = y - pred.
+      # If the prediction is correct, return copies unchanged.
+      # Otherwise move weights by lr * error * x_i and bias by lr * error.
+      raise NotImplementedError
+tests:
+  - name: 'moves toward class 1 on a false negative'
+    code: |
+      w, b = update_rule([0.5, -0.5], 0.0, [1.0, 2.0], 1, 0, lr=0.1)
+      expect_close(w[0], 0.6)
+      expect_close(w[1], -0.3)
+      expect_close(b, 0.1)
+  - name: 'moves away from class 1 on a false positive'
+    code: |
+      w, b = update_rule([0.5, -0.5], 0.25, [1.0, 2.0], 0, 1, lr=0.1)
+      expect_close(w[0], 0.4)
+      expect_close(w[1], -0.7)
+      expect_close(b, 0.15)
+  - name: 'leaves weights and bias unchanged when correct'
+    code: |
+      w, b = update_rule([1.0, 2.0], -0.5, [3.0, 4.0], 1, 1, lr=0.1)
+      expect_close(w[0], 1.0)
+      expect_close(w[1], 2.0)
+      expect_close(b, -0.5)
+  - name: 'does not mutate the input lists'
+    code: |
+      original = [1.0, 2.0]
+      w, b = update_rule(original, 0.0, [1.0, 1.0], 1, 0, lr=0.1)
+      expect(original, [1.0, 2.0])
+      expect_close(w[0], 1.1)
+---
+
+## the idea
+
+When the perceptron predicts $\hat{y}$ and the target is $y$, define the error as
+
+$$
+e = y - \hat{y} \in \{-1, 0, 1\}.
+$$
+
+Correct predictions have $e = 0$, so nothing changes. For a misclassified sample the update is
+
+$$
+w_i \leftarrow w_i + \eta \, e \, x_i, \qquad b \leftarrow b + \eta \, e.
+$$
+
+The learning rate $\eta$ controls how far the boundary moves on each mistake. A false negative ($y=1, \hat{y}=0$) adds a positive multiple of $x$ to the weights, pushing the score up. A false positive does the reverse. Because the correction is proportional to the input, points far from the origin move the boundary more.
+
+Return new lists instead of mutating the inputs; it keeps later training code easier to reason about and avoids accidental aliasing between epochs.

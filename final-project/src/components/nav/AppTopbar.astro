@@ -1,0 +1,71 @@
+---
+import Icon from '@/components/stratalui/ui/icon';
+import Kbd from '@/components/stratalui/ui/kbd';
+import AuthIsland from '../auth/AuthIsland';
+
+export interface Props {
+  sidebarId?: string;
+  crumb?: string;
+  rail?: boolean;
+}
+
+const { sidebarId = 'app-sidebar', crumb = '', rail = false } = Astro.props;
+---
+
+<header class="app-topbar" data-nav>
+  <div class="app-topbar-inner">
+    <a class="wordmark" href="/">
+      <span class="wordmark-type">tensorwren</span>
+      <span class="wordmark-cursor" aria-hidden="true"></span>
+    </a>
+
+    {crumb && <span class="app-topbar-crumb" title={crumb}>/ {crumb}</span>}
+
+    <button
+      type="button"
+      class="app-menu-btn"
+      id="app-sidebar-toggle"
+      aria-controls={sidebarId}
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <Icon name="menu" size={18} />
+    </button>
+
+    <span class="app-topbar-spacer"></span>
+
+    {
+      rail && (
+        <button
+          type="button"
+          class="app-rail-btn"
+          id="app-sidebar-rail-toggle"
+          aria-controls={sidebarId}
+          aria-pressed="false"
+          aria-label="Hide sidebar"
+        >
+          <Icon name="chevron-left" size={16} className="app-rail-collapse" />
+          <Icon name="chevron-right" size={16} className="app-rail-expand" />
+        </button>
+      )
+    }
+
+    <button type="button" class="nav-search app-topbar-search" data-search-trigger>
+      <Icon name="search" size={15} />
+      <span class="nav-search-text">find models...</span>
+      <span class="sr-only">search models, lessons and papers</span>
+      <span class="nav-search-kbd"><Kbd data-kbd-modifier>⌘K</Kbd></span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-search-icon"
+      data-search-trigger
+      aria-label="search models, lessons and papers"
+    >
+      <Icon name="search" size={17} />
+    </button>
+
+    <AuthIsland client:only="react" variant="topbar" />
+  </div>
+</header>

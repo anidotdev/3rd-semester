@@ -1,0 +1,43 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import ContentCard from '@/components/stratalui/cards/content-card';
+import { getCourses } from '../../lib/content';
+
+const courses = await getCourses();
+---
+
+<SiteLayout title="models / tensorwren" description="Two models, each built from scratch with a step-by-step course map and in-browser Python workspace." active="models">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">model zoo / 02</p>
+        <h1 class="h1">two models, built from scratch</h1>
+        <p class="lead">
+          Each model is a short course: theory, math, starter code, and tests that run in your
+          browser. No frameworks, no hidden steps, no library doing the interesting part.
+        </p>
+      </header>
+
+      <div class="content-grid">
+        {
+          courses.map((course) => (
+            <ContentCard
+              href={`/models/${course.data.slug}`}
+              glyph={course.data.glyph}
+              eyebrow={course.data.eyebrow}
+              title={course.data.title}
+              excerpt={course.data.summary}
+              tags={course.data.tags}
+              badge={course.data.difficulty}
+              meta={`${course.data.steps.length} steps`}
+            />
+          ))
+        }
+      </div>
+
+      <p class="mono-label page-foot">derivation + code / no frameworks / next: lessons</p>
+    </Container>
+  </Section>
+</SiteLayout>

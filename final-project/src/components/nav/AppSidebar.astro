@@ -1,0 +1,271 @@
+---
+import Icon from '@/components/stratalui/ui/icon';
+import CountBadge from '@/components/stratalui/ui/count-badge';
+import Divider from '@/components/stratalui/ui/divider';
+import AuthIsland from '../auth/AuthIsland';
+import { navLinks } from '@/lib/nav-links';
+
+export interface SidebarStep {
+  slug: string;
+  title: string;
+}
+
+export interface SidebarModel {
+  slug: string;
+  title: string;
+  eyebrow: string;
+  steps: SidebarStep[];
+}
+
+export interface Props {
+  id?: string;
+  path: string;
+  models: SidebarModel[];
+}
+
+const { id = 'app-sidebar', path, models } = Astro.props;
+const isCurrent = (href: string) => path === href;
+const inSection = (base: string) => path === base || path.startsWith(`${base}/`);
+const inCourse = (slug: string) => path === `/models/${slug}` || path.startsWith(`/models/${slug}/`);
+const otherLinks = navLinks.filter((link) => link.href !== '/models');
+const sectionIcon: Record<string, string> = {
+  lessons: 'book',
+  papers: 'paper',
+  digest: 'rss',
+};
+const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+---
+
+<aside id={id} class="app-sidebar" aria-label="site navigation">
+  <div class="sidebar-head">
+    <a class="sidebar-brand" href="/" aria-label="tensorwren home">
+      <span class="sidebar-brand-mark" aria-hidden="true">
+        <img src="/favicon.svg" alt="" width="26" height="26" />
+      </span>
+      <span class="wordmark-type">tensorwren</span>
+    </a>
+    <button type="button" class="sidebar-close" data-sidebar-close aria-label="Close navigation">
+      <Icon name="close" size={16} />
+    </button>
+  </div>
+
+  <div class="app-sidebar-scroll">
+    <nav class="sidebar-nav" aria-label="primary">
+      <a
+        class:list={['sidebar-row', isCurrent('/') && 'is-current']}
+        href="/"
+        aria-current={isCurrent('/') ? 'page' : undefined}
+      >
+        <Icon name="grid" size={20} />
+        <span class="sidebar-row-label">Home</span>
+      </a>
+
+      <div
+        class="sidebar-group"
+        data-sidebar-group="models"
+        data-current={inSection('/models') ? 'true' : 'false'}
+      >
+        <button
+          type="button"
+          class="sidebar-row sidebar-group-toggle"
+          aria-expanded="false"
+          aria-controls="sidebar-group-models"
+        >
+          <Icon name="layers" size={20} />
+          <span class="sidebar-row-label">Models</span>
+          <Icon name="chevron-down" size={16} className="sidebar-chevron" />
+        </button>
+        <div class="sidebar-panel" id="sidebar-group-models" inert>
+          <div class="sidebar-panel-inner">
+            <a
+              class:list={['sidebar-subrow', isCurrent('/models') && 'is-current']}
+              href="/models"
+              aria-current={isCurrent('/models') ? 'page' : undefined}
+            >
+              <span class="sidebar-subrow-label">All models</span>
+            </a>
+            {
+              models.map((model) => (
+                <div
+                  class="sidebar-group"
+                  data-sidebar-group={`course-${model.slug}`}
+                  data-current={inCourse(model.slug) ? 'true' : 'false'}
+                >
+                  <button
+                    type="button"
+                    class="sidebar-subrow sidebar-group-toggle"
+                    aria-expanded="false"
+                    aria-controls={`sidebar-group-${model.slug}`}
+                    aria-current={path === `/models/${model.slug}` ? 'page' : undefined}
+                  >
+                    <span class="sidebar-subrow-label">{model.title}</span>
+                    <span
+                      class:list={['sidebar-count-wrap', inCourse(model.slug) && 'is-current']}
+                      data-course-count={model.slug}
+                    >
+                      <CountBadge
+                        value={`0/${model.steps.length}`}
+                        label={`0 of ${model.steps.length} steps done`}
+                      />
+                    </span>
+                    <Icon name="chevron-down" size={14} className="sidebar-chevron" />
+                  </button>
+                  <div class="sidebar-panel" id={`sidebar-group-${model.slug}`} inert>
+                    <div class="sidebar-panel-inner">
+                      <ol class="sidebar-steps">
+                        {model.steps.map((step, index) => (
+                          <li>
+                            <a
+                              class:list={[
+                                'sidebar-step',
+                                isCurrent(`/models/${model.slug}/${step.slug}`) && 'is-current',
+                              ]}
+                              href={`/models/${model.slug}/${step.slug}`}
+                              aria-current={
+                                isCurrent(`/models/${model.slug}/${step.slug}`) ? 'page' : undefined
+                              }
+                            >
+                              <span
+                                class="sidebar-step-status"
+                                data-progress-model={model.slug}
+                                data-progress-step={step.slug}
+                                data-status="not_started"
+                              >
+                                <Icon name="check" size={11} className="sidebar-step-check" />
+                                <span class="sr-only" data-status-label>not started</span>
+                              </span>
+                              <span class="sidebar-step-index">
+                                {String(index + 1).padStart(2, '0')}
+                              </span>
+                              <span class="sidebar-step-title" title={step.title}>{step.title}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      {
+        otherLinks.map((link) => (
+          <a
+            class:list={['sidebar-row', inSection(link.href) && 'is-current']}
+            href={link.href}
+            aria-current={inSection(link.href) ? 'page' : undefined}
+          >
+            <Icon name={sectionIcon[link.href.slice(1)] ?? 'grid'} size={20} />
+            <span class="sidebar-row-label">{titleCase(link.label)}</span>
+          </a>
+        ))
+      }
+
+      <a
+        class:list={['sidebar-row', inSection('/collab') && 'is-current']}
+        href="/collab"
+        aria-current={inSection('/collab') ? 'page' : undefined}
+      >
+        <Icon name="message" size={20} />
+        <span class="sidebar-row-label">Collab</span>
+      </a>
+
+    </nav>
+
+    <Divider className="sidebar-divider" />
+
+    <div class="sidebar-tools">
+      <button type="button" class="sidebar-row" data-theme-toggle aria-pressed="false">
+        <Icon name="spark" size={20} />
+        <span class="sidebar-row-label">Appearance</span>
+        <span class="sidebar-theme-value" data-theme-label>dark</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar-foot">
+    <nav class="sidebar-foot-rows" aria-label="support">
+      <a
+        class="sidebar-row"
+        href="https://discord.gg/stratal"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Icon name="discord" size={20} />
+        <span class="sidebar-row-label">Support</span>
+        <Icon name="arrow-up-right" size={14} className="sidebar-ext" />
+      </a>
+    </nav>
+
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-head">
+        <span class="mono-label">Progress</span>
+        <span class="sidebar-progress-count" data-progress-count>0 / 0 done</span>
+      </div>
+      <div
+        class="sidebar-progress-track"
+        role="progressbar"
+        aria-label="Course progress"
+        aria-valuemin="0"
+        aria-valuemax={models.reduce((total, model) => total + model.steps.length, 0)}
+        aria-valuenow="0"
+        data-progress-track
+      >
+        <span class="sidebar-progress-fill" data-progress-fill></span>
+      </div>
+    </div>
+
+    <AuthIsland client:load variant="sidebar" />
+  </div>
+</aside>
+
+<script>
+  const KEY = 'tw-sidebar-groups';
+
+  const readState = (): Record<string, boolean> => {
+    try {
+      const value = JSON.parse(localStorage.getItem(KEY) ?? '{}') as unknown;
+      return value && typeof value === 'object' ? (value as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  };
+  const writeState = (state: Record<string, boolean>) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* storage can be unavailable; toggling still works for this visit */
+    }
+  };
+
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-sidebar-group]'));
+  if (groups.length) {
+    const state = readState();
+    groups.forEach((group) => {
+      const name = group.dataset.sidebarGroup;
+      const toggle = group.querySelector<HTMLElement>(':scope > .sidebar-group-toggle');
+      const panel = group.querySelector<HTMLElement>(':scope > .sidebar-panel');
+      if (!name || !toggle || !panel) return;
+
+      const apply = (open: boolean) => {
+        group.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        panel.toggleAttribute('inert', !open);
+      };
+
+      // the group holding the current page always starts open; others remember a manual choice
+      const current = group.dataset.current === 'true';
+      apply(current || state[name] === true);
+
+      toggle.addEventListener('click', () => {
+        const open = !group.classList.contains('is-open');
+        apply(open);
+        state[name] = open;
+        writeState(state);
+      });
+    });
+  }
+</script>

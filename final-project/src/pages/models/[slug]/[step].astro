@@ -1,0 +1,110 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Button from '@/components/stratalui/ui/button';
+import StatusBadge from '@/components/stratalui/ui/status-badge';
+import CodeWorkspace from '../../../components/workspace/CodeWorkspace';
+import { getCourseWithSteps } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('steps');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.course, step: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = await getCourseWithSteps(entry.data.course);
+if (!data) throw new Error(`unknown course: ${entry.data.course}`);
+const { course, steps } = data;
+const index = steps.findIndex((step) => step.slug === entry.data.slug);
+const prev = index > 0 ? steps[index - 1] : null;
+const next = index < steps.length - 1 ? steps[index + 1] : null;
+const isLast = index === steps.length - 1;
+const activeTests = isLast ? steps.flatMap((step) => step.entry.data.tests) : entry.data.tests;
+const stepNumber = String(index + 1).padStart(2, '0');
+const stepCount = String(steps.length).padStart(2, '0');
+---
+
+<SiteLayout
+  title={`${entry.data.title} / ${course.data.title} / tensorwren`}
+  description={entry.data.summary}
+  active="models"
+  layout="workspace"
+>
+  <div class="step-workspace-shell">
+    <aside class="step-pane step-pane-theory" aria-label={`${entry.data.title} explanation`}>
+      <div class="step-theory-inner">
+        <div class="step-topline">
+          <a class="mono-label back-link" href={`/models/${course.data.slug}`}>← back to course map</a>
+          <span
+            class="step-status-wrap"
+            data-progress-model={course.data.slug}
+            data-progress-step={entry.data.slug}
+            data-status="not_started"
+          >
+            <StatusBadge className="step-status">
+              <span data-status-label>not started</span>
+            </StatusBadge>
+          </span>
+        </div>
+
+        <header class="step-head">
+          <p class="mono-label">
+            {course.data.title} / step {stepNumber} of {stepCount}
+            {entry.data.estimatedMinutes ? ` · ${entry.data.estimatedMinutes} min` : ''}
+          </p>
+          <h1 class="h1">{entry.data.title}</h1>
+          <p class="lead">{entry.data.summary}</p>
+        </header>
+
+        <article class="prose step-explanation">
+          <Content />
+        </article>
+
+        <nav class="step-nav" aria-label="step navigation">
+          <div class="step-nav-group">
+            <Button href={`/models/${course.data.slug}`} variant="secondary" icon="arrow-left">
+              course map
+            </Button>
+            {prev && (
+              <Button
+                href={`/models/${course.data.slug}/${prev.slug}`}
+                variant="secondary"
+                icon="arrow-left"
+              >
+                prev: {prev.title}
+              </Button>
+            )}
+          </div>
+          {next ? (
+            <Button
+              href={`/models/${course.data.slug}/${next.slug}`}
+              variant="primary"
+              iconAfter="arrow-right"
+            >
+              next: {next.title}
+            </Button>
+          ) : (
+            <Button href="/models" variant="primary" iconAfter="arrow-right">
+              all models
+            </Button>
+          )}
+        </nav>
+      </div>
+    </aside>
+
+    <section class="step-pane step-pane-workspace" aria-label={`${entry.data.title} python workspace`}>
+      <CodeWorkspace
+        client:only="react"
+        modelSlug={course.data.slug}
+        stepSlug={entry.data.slug}
+        stepTitle={entry.data.title}
+        starterCode={entry.data.starterCode}
+        tests={JSON.stringify(activeTests)}
+      />
+    </section>
+  </div>
+</SiteLayout>

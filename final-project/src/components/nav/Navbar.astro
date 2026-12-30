@@ -1,0 +1,103 @@
+---
+import Icon from '@/components/stratalui/ui/icon';
+import Kbd from '@/components/stratalui/ui/kbd';
+import GlitchText from '@/components/stratalui/ascii/glitch-text';
+import SheetMenu from './SheetMenu.astro';
+import AuthIsland from '../auth/AuthIsland';
+import { navLinks } from '../../lib/nav-links';
+
+export interface Props {
+  paletteId?: string;
+  sheetId?: string;
+  signedIn?: boolean;
+  username?: string;
+  initials?: string;
+  active?: string;
+  discordHref?: string;
+  class?: string;
+}
+
+const {
+  paletteId = 'site-palette',
+  sheetId = 'site-sheet',
+  signedIn = false,
+  username = 'animesh',
+  initials = 'AS',
+  active = '',
+  discordHref = 'https://discord.gg/stratal',
+  class: className = '',
+} = Astro.props;
+
+const links = navLinks;
+---
+
+<header class:list={['nav', className]} data-nav>
+  <div class="nav-inner">
+    <a class="wordmark" href="/">
+      <span class="wordmark-type"><GlitchText text="tensorwren" client:load /></span>
+      <span class="wordmark-cursor" aria-hidden="true"></span>
+    </a>
+
+    <button
+      type="button"
+      class="nav-search"
+      id="nav-search"
+      data-search-trigger
+    >
+      <Icon name="search" size={15} />
+      <span class="nav-search-text">find models...</span>
+      <span class="sr-only">search models, lessons and papers</span>
+      <span class="nav-search-kbd"><Kbd data-kbd-modifier>⌘K</Kbd></span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-search-icon"
+      id="nav-search-icon"
+      data-search-trigger
+      aria-label="search models, lessons and papers"
+    >
+      <Icon name="search" size={17} />
+    </button>
+
+    <nav class="nav-links" aria-label="site">
+      {
+        links.map((link) => (
+          <a
+            class:list={['nav-link', link.label === active && 'is-active']}
+            href={link.href}
+            aria-current={link.label === active ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="nav-discord" href={discordHref} aria-label="discord">
+        <Icon name="discord" size={16} />
+      </a>
+    </nav>
+
+    <div class="nav-actions">
+      <AuthIsland client:only="react" variant="topbar" />
+      <button
+        type="button"
+        class="nav-burger"
+        id="nav-burger"
+        aria-haspopup="dialog"
+        aria-controls={sheetId}
+        aria-expanded="false"
+        aria-label="open menu"
+      >
+        <Icon name="menu" size={18} />
+      </button>
+    </div>
+  </div>
+
+  <SheetMenu
+    id={sheetId}
+    links={links}
+    signedIn={signedIn}
+    username={username}
+    discordHref={discordHref}
+  />
+</header>

@@ -1,0 +1,40 @@
+---
+slug: 'the-sqrt-trick'
+eyebrow: 'issue / 01'
+title: 'the sqrt trick'
+excerpt: 'Why one divisor keeps attention from saturating, and how to see it in the scores.'
+tags:
+  - 'attention'
+  - 'math'
+badge: 'this week'
+meta: '14 dec 2026'
+glyph: |
+  q.k
+   /
+  sqrt(d)
+   ~1
+lead: 'One divisor keeps attention scores in the range where softmax still learns.'
+issueDate: '2026-12-14'
+bullets:
+  - 'Dot products grow with dimension: if q and k have d unit-variance components, var(q·k) = d, so wider models get larger scores.'
+  - 'Large scores flatten softmax: nearly all weight goes to one key and gradients through the rest become tiny.'
+  - 'Dividing by sqrt(d) brings the variance back to about one, which is the cheapest numerical fix in a transformer.'
+  - 'Python + NumPy can now run entirely in the browser through Pyodide in a Web Worker, which is how the step workspaces here execute code.'
+sources:
+  - label: 'Attention Is All You Need (Vaswani et al., 2017)'
+    url: 'https://arxiv.org/abs/1706.03762'
+  - label: 'Pyodide quickstart — running Python in the browser'
+    url: 'https://pyodide.org/en/stable/usage/quickstart.html'
+code: |
+  scores = q @ k.T / np.sqrt(k.shape[-1])
+  weights = softmax(scores, axis=-1)
+note: 'Check the variance yourself with a random tensor and three lines of numpy.'
+---
+
+Dot products grow with dimension. If keys and queries have $d$ components with roughly unit variance, then
+
+$$
+\operatorname{Var}(q \cdot k) = d,
+$$
+
+so scores get larger as the model gets wider. Dividing by $\sqrt{d}$ returns the variance to about one and keeps the softmax in its useful range.

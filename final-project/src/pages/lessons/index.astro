@@ -1,0 +1,44 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import ContentCard from '@/components/stratalui/cards/content-card';
+import { getLessons } from '../../lib/content';
+
+const lessons = await getLessons();
+const count = String(lessons.length).padStart(2, '0');
+---
+
+<SiteLayout title="lessons / tensorwren" description="Short lessons on the math and the code behind the models." active="lessons">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">lessons / {count}</p>
+        <h1 class="h1">small lessons, one idea each</h1>
+        <p class="lead">
+          Short reads for the part that usually gets skipped. One idea, one worked example, and a
+          line of code you can run yourself.
+        </p>
+      </header>
+
+      <div class="content-grid">
+        {
+          lessons.map((lesson) => (
+            <ContentCard
+              href={`/lessons/${lesson.data.slug}`}
+              glyph={lesson.data.glyph}
+              eyebrow={lesson.data.eyebrow}
+              title={lesson.data.title}
+              excerpt={lesson.data.excerpt}
+              tags={lesson.data.tags}
+              badge={lesson.data.badge}
+              meta={lesson.data.meta}
+            />
+          ))
+        }
+      </div>
+
+      <p class="mono-label page-foot">one idea / one example / next: papers</p>
+    </Container>
+  </Section>
+</SiteLayout>

@@ -1,0 +1,44 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import ContentCard from '@/components/stratalui/cards/content-card';
+import { getPapers } from '../../lib/content';
+
+const papers = await getPapers();
+const count = String(papers.length).padStart(2, '0');
+---
+
+<SiteLayout title="papers / tensorwren" description="The papers worth reading alongside the code, with the part that matters pulled out." active="papers">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">papers / {count}</p>
+        <h1 class="h1">read the source</h1>
+        <p class="lead">
+          Short articles on the papers behind the models, with the argument stripped down to the
+          part you can check against the code. Pick one after you have built the thing it describes.
+        </p>
+      </header>
+
+      <div class="content-grid">
+        {
+          papers.map((paper) => (
+            <ContentCard
+              href={`/papers/${paper.data.slug}`}
+              glyph={paper.data.glyph}
+              eyebrow={paper.data.eyebrow}
+              title={paper.data.title}
+              excerpt={paper.data.excerpt}
+              tags={paper.data.tags}
+              badge={paper.data.badge}
+              meta={paper.data.meta}
+            />
+          ))
+        }
+      </div>
+
+      <p class="mono-label page-foot">source paper / short reading / next: digest</p>
+    </Container>
+  </Section>
+</SiteLayout>

@@ -1,0 +1,97 @@
+---
+course: 'autograd'
+slug: 'backward-pass'
+title: 'Topological backward pass'
+summary: 'Order the graph so every gradient arrives before it is used.'
+estimatedMinutes: 9
+starterCode: |
+  class Value:
+      def __init__(self, data):
+          self.data = data
+          self.grad = 0.0
+          self._prev = set()
+          self._backward = lambda: None
+
+      def __add__(self, other):
+          out = Value(self.data + other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad
+              other.grad += out.grad
+
+          out._backward = _backward
+          return out
+
+      def __mul__(self, other):
+          out = Value(self.data * other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad * other.data
+              other.grad += out.grad * self.data
+
+          out._backward = _backward
+          return out
+
+      def backward(self):
+          # TODO: seed the output gradient at 1.0, topologically sort the graph,
+          # and call _backward on every node in reverse topological order.
+          raise NotImplementedError
+tests:
+  - name: 'backward propagates through a two-operation chain'
+    code: |
+      a = Value(2.0)
+      b = Value(3.0)
+      c = a * b
+      d = c + a
+      expect_close(d.data, 8.0)
+      d.backward()
+      expect_close(d.grad, 1.0)
+      expect_close(c.grad, 1.0)
+      expect_close(a.grad, 4.0)
+      expect_close(b.grad, 2.0)
+  - name: 'topological order handles a diamond graph'
+    code: |
+      x = Value(3.0)
+      y = Value(-2.0)
+      z = x * y
+      w = z * z
+      w.backward()
+      expect_close(w.grad, 1.0)
+      expect_close(z.grad, -12.0)
+      expect_close(x.grad, 24.0)
+      expect_close(y.grad, -36.0)
+  - name: 'calling backward on a leaf sets its gradient to one'
+    code: |
+      v = Value(5.0)
+      v.backward()
+      expect_close(v.grad, 1.0)
+---
+
+## the idea
+
+A single node's `_backward` only uses local derivatives. For a full graph we need an order where every node is processed **after** all of its parents have already accumulated their gradients from every consumer.
+
+That order is a reverse topological sort. Do a depth-first traversal from the output, visiting each parent, and append a node to the order after its parents have been processed. Reversing that list starts at the output and ends at the leaves:
+
+```python
+topo = []
+visited = set()
+
+def build(v):
+    if v not in visited:
+        visited.add(v)
+        for parent in v._prev:
+            build(parent)
+        topo.append(v)
+
+build(self)
+self.grad = 1.0
+for node in reversed(topo):
+    node._backward()
+```
+
+If you skip the sort and walk edges in arbitrary order, a node may send its gradient to a parent before another branch has added its own contribution. The diamond test catches exactly that: $z$ feeds $w$ twice through $w = z \cdot z$.
+
+Using `+=` inside the closures also keeps reused nodes correct; the next step focuses on why.

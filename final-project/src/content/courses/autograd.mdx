@@ -1,0 +1,59 @@
+---
+title: 'autograd from scratch'
+slug: 'autograd'
+summary: 'Build a tiny reverse-mode autodiff engine: value nodes, local derivatives, topological backward, and a neuron.'
+difficulty: 'intermediate'
+accent: 'orange'
+eyebrow: 'model / 01'
+tags:
+  - 'derivation'
+  - 'code'
+glyph: "dL/dx\n  ^\n  |\n[value]\n"
+lead: 'A scalar autodiff engine in fewer than a hundred lines: one Value node, local derivatives, and a backward pass.'
+derivation:
+  - 'Every scalar carries its data and a gradient. An operation on two values returns a new value that remembers its inputs and the local derivative of the operation.'
+  - 'Walking the graph in reverse topological order lets every node hand its gradient to its parents. Gradients accumulate with plus-equals, so a value used twice collects both contributions.'
+code: |
+  class Value:
+      def __init__(self, data):
+          self.data = data
+          self.grad = 0.0
+          self._prev = set()
+          self._backward = lambda: None
+
+      def __add__(self, other):
+          out = Value(self.data + other.data)
+          out._prev = {self, other}
+
+          def _backward():
+              self.grad += out.grad
+              other.grad += out.grad
+          out._backward = _backward
+          return out
+note: 'The ~30-line version of autograd: the tape is a set, and _backward closures carry the local derivatives.'
+steps:
+  - slug: 'value-node'
+    title: 'Scalar Value node'
+    summary: 'Store .data, .grad, and _prev in one tiny node.'
+    estimatedMinutes: 6
+  - slug: 'add-mul'
+    title: '+ and * with local derivatives'
+    summary: 'Build operations that return a new Value and remember _backward.'
+    estimatedMinutes: 8
+  - slug: 'backward-pass'
+    title: 'Topological backward pass'
+    summary: 'Order the graph so every gradient arrives before it is used.'
+    estimatedMinutes: 9
+  - slug: 'grad-accumulation'
+    title: 'Gradient accumulation'
+    summary: 'Handle fan-out and reused nodes with += instead of =.'
+    estimatedMinutes: 7
+  - slug: 'activations'
+    title: 'pow, relu, and tanh'
+    summary: 'Add the non-linear operations a neuron needs.'
+    estimatedMinutes: 9
+  - slug: 'single-neuron'
+    title: 'A single neuron'
+    summary: 'Compose the operations into a forward pass and backpropagate through it.'
+    estimatedMinutes: 10
+---

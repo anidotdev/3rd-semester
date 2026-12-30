@@ -1,0 +1,73 @@
+---
+course: 'perceptron'
+slug: 'fit-loop'
+title: 'Training loop'
+summary: 'Iterate over epochs and track the error count.'
+estimatedMinutes: 8
+starterCode: |
+  def predict(x, weights, bias):
+      total = sum(w * xi for w, xi in zip(weights, x)) + bias
+      return 1 if total >= 0 else 0
+
+  def update_rule(weights, bias, x, y, pred, lr=0.1):
+      error = y - pred
+      if error == 0:
+          return list(weights), bias
+      new_weights = [w + lr * error * xi for w, xi in zip(weights, x)]
+      return new_weights, bias + lr * error
+
+  def fit(X, y, epochs=10, lr=0.1):
+      """Train from zero weights and bias for a fixed number of epochs.
+      Return (weights, bias, errors) where errors is the list of
+      misclassified counts for each epoch.
+      """
+      # TODO: loop over epochs, loop over samples, update on mistakes,
+      # and append the epoch's error count to errors.
+      raise NotImplementedError
+tests:
+  - name: 'returns one error count per epoch'
+    code: |
+      X = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]
+      y = [0, 1, 1, 1]
+      w, b, errors = fit(X, y, epochs=5, lr=0.1)
+      expect(len(errors), 5)
+      expect(len(w), 2)
+  - name: 'learns the OR function'
+    code: |
+      X = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]
+      y = [0, 1, 1, 1]
+      w, b, errors = fit(X, y, epochs=20, lr=0.1)
+      expect(errors[-1], 0)
+      got = [predict(x, w, b) for x in X]
+      expect(got, y)
+  - name: 'starts with errors and ends at zero on OR'
+    code: |
+      X = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]
+      y = [0, 1, 1, 1]
+      _, _, errors = fit(X, y, epochs=20, lr=0.1)
+      expect_true(errors[0] > 0, 'the first epoch should have mistakes')
+      expect(errors[-1], 0)
+---
+
+## the idea
+
+Training is the update rule wrapped in two loops. The inner loop visits every sample once and updates the weights whenever the prediction is wrong. One full pass is an **epoch**.
+
+```python
+weights = [0.0] * len(X[0])
+bias = 0.0
+errors = []
+for _ in range(epochs):
+    mistakes = 0
+    for x, target in zip(X, y):
+        pred = predict(x, weights, bias)
+        if pred != target:
+            mistakes += 1
+            weights, bias = update_rule(weights, bias, x, target, pred, lr)
+    errors.append(mistakes)
+return weights, bias, errors
+```
+
+The `errors` list is a small training curve. Watch its shape: mistakes should fall toward zero on a problem a single line can separate. You can watch the loss curve lesson for what a flat or rising curve means.
+
+If you update weights in place, every later sample in the same epoch sees the new boundary; sequential updates are the classic perceptron algorithm and are usually what you want here.

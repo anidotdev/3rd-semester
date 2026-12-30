@@ -1,0 +1,35 @@
+---
+slug: 'why-one-line-hits-a-wall'
+eyebrow: 'issue / 02'
+title: 'why one line hits a wall'
+excerpt: 'The perceptron can learn a straight boundary; XOR shows the exact place that stops being enough.'
+tags:
+  - 'perceptron'
+  - 'fundamentals'
+badge: 'archive'
+meta: '07 dec 2026'
+glyph: |
+  o  x
+  x  o
+  one line?
+lead: 'A single perceptron draws one line. Hidden layers and non-linearities bend it.'
+issueDate: '2026-12-07'
+bullets:
+  - 'A perceptron computes w·x + b and thresholds at zero, so its decision boundary is always a hyperplane.'
+  - 'XOR labels the diagonals of the unit square as positives and negatives, so no single line can separate the classes.'
+  - 'Stacking linear layers alone collapses to one linear map; a ReLU or tanh between layers is what adds the bend.'
+  - 'The perceptron course ends with this limit and the autograd course builds the non-linear neuron that gets past it.'
+sources:
+  - label: 'Attention Is All You Need — background on scaled attention'
+    url: 'https://arxiv.org/abs/1706.03762'
+  - label: 'Deep Learning book — feedforward networks'
+    url: 'https://www.deeplearningbook.org/'
+code: |
+  # XOR needs a hidden layer:
+  h1 = relu(x1 + x2 - 1.5)
+  h2 = relu(-x1 - x2 + 0.5)
+  out = h1 - h2
+note: 'One layer draws one line; a hidden layer combines two lines into a region.'
+---
+
+The perceptron update rule is guaranteed to converge only when the data is linearly separable. XOR is the smallest counterexample, and it is the reason the next step needs a hidden layer plus a non-linearity.

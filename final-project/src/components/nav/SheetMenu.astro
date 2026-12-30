@@ -1,0 +1,95 @@
+---
+import Icon from '@/components/stratalui/ui/icon';
+import Button from '@/components/stratalui/ui/button';
+
+export interface Props {
+  id: string;
+  links: Array<{ href: string; label: string }>;
+  signedIn?: boolean;
+  username?: string;
+  discordHref?: string;
+  preview?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  links,
+  signedIn = false,
+  username = 'animesh',
+  discordHref = 'https://discord.gg/stratal',
+  preview = false,
+  class: className = '',
+} = Astro.props;
+---
+
+<dialog
+  id={id}
+  class:list={['sheet', preview && 'is-preview', className]}
+  {...(preview ? { open: true } : {})}
+  aria-label="menu"
+>
+  <div class="sheet-handle" aria-hidden="true"></div>
+
+  <div class="sheet-head">
+    <span class="sheet-title">menu</span>
+    <button type="button" class="sheet-close" aria-label="close menu">
+      <Icon name="close" size={16} />
+    </button>
+  </div>
+
+  <nav class="sheet-links" aria-label="site">
+    {
+      links.map((link) => (
+        <a class="menu-item sheet-row" href={link.href}>
+          <span>{link.label}</span>
+          <Icon name="arrow-up-right" size={16} className="sheet-row-arrow" />
+        </a>
+      ))
+    }
+    <a class="menu-item sheet-row" href={discordHref}>
+      <span>discord</span>
+      <Icon name="discord" size={16} className="sheet-row-arrow" />
+    </a>
+  </nav>
+
+  <div class="sheet-foot">
+    {
+      !signedIn && (
+        <div class="sheet-actions">
+          <Button href="/models" variant="primary" block>explore models</Button>
+        </div>
+      )
+    }
+
+    {
+      signedIn && (
+        <div class="sheet-actions">
+          <a class="menu-item sheet-row" href={`/u/${username}`}>
+            <span>profile</span>
+            <Icon name="arrow-up-right" size={16} className="sheet-row-arrow" />
+          </a>
+        </div>
+      )
+    }
+  </div>
+</dialog>
+
+<script>
+  import { registerDialog } from '@/components/stratalui/ui/modal';
+
+  document.querySelectorAll<HTMLDialogElement>('dialog.sheet:not(.is-preview)').forEach((sheet) => {
+    registerDialog(sheet.id, sheet, undefined, '.sheet-close');
+    const opener = document.querySelector<HTMLElement>(`[aria-controls="${sheet.id}"]`);
+    const sync = () => {
+      document.body.classList.toggle('has-sheet', sheet.open);
+      opener?.setAttribute('aria-expanded', String(sheet.open));
+    };
+    new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ['open'] });
+    sheet.addEventListener('close', () => {
+      sync();
+      opener?.focus();
+    });
+    sync();
+  });
+</script>

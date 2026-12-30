@@ -1,0 +1,27 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Container from '@/components/stratalui/ui/container';
+import Section from '@/components/stratalui/ui/section';
+import RequestComposer from '@/components/stratalui/ui/composer';
+---
+
+<SiteLayout title="collab / tensorwren" description="Request a model, a lesson or a paper to build next.">
+  <Section>
+    <Container>
+      <header class="page-head">
+        <p class="mono-label">collab / open</p>
+        <h1 class="h1">tell me what to build</h1>
+        <p class="lead">
+          Requests decide what lands next. Ask for a derivation that never clicked, a model you
+          keep re-reading, or a paper you want worked through in code.
+        </p>
+      </header>
+
+      <div class="collab-composer">
+        <RequestComposer id="collab-request" client:load />
+      </div>
+
+      <p class="mono-label page-foot">one request / one reply / demo only for now</p>
+    </Container>
+  </Section>
+</SiteLayout>
