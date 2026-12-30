@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Portal</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Registration Section -->
+        <div id="registration">
+            <h1>Quiz Portal</h1>
+            <p>Enter your details to start the quiz</p>
+
+            <form id="studentForm">
+
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+
+                <label for="class">Class</label>
+                <input type="text" id="class" placeholder="Enter your class" required>
+
+                <label for="roll">Roll Number</label>
+                <input type="text" id="roll" placeholder="Enter roll number" required>
+
+                <label for="application">Application Number</label>
+                <input type="text" id="application"
+                       placeholder="Enter application number" required>
+
+                <button type="submit">Start Quiz</button>
+
+            </form>
+        </div>
+
+
+        <!-- Quiz Section -->
+        <div id="quiz" style="display: none;">
+
+            <h1>Quiz</h1>
+
+            <div class="student-info">
+                <p><strong>Name:</strong> <span id="displayName"></span></p>
+                <p><strong>Roll No:</strong> <span id="displayRoll"></span></p>
+            </div>
+
+            <h2 id="question"></h2>
+
+            <div id="options">
+
+                <button class="option" onclick="selectOption(0)"></button>
+                <button class="option" onclick="selectOption(1)"></button>
+                <button class="option" onclick="selectOption(2)"></button>
+                <button class="option" onclick="selectOption(3)"></button>
+
+            </div>
+
+            <button id="nextBtn" onclick="nextQuestion()">
+                Next
+            </button>
+
+        </div>
+
+
+        <!-- Result Section -->
+        <div id="result" style="display: none;">
+
+            <h1>Quiz Completed!</h1>
+
+            <h2 id="resultName"></h2>
+
+            <p>Your Score</p>
+
+            <h1 id="score"></h1>
+
+            <button onclick="location.reload()">
+                Take Quiz Again
+            </button>
+
+        </div>
+        
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
